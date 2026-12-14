@@ -2128,10 +2128,10 @@ function boot(){
   loadFng();
   setClock();
 
-  /* 실시간 갱신: 시세·차트봉 4초, 알트/거래대금/주도주 5초, 캔들 전체 15초 */
-  setInterval(function(){ if(document.hidden) return; loadTickers().then(loadPremium); }, 4000);
-  setInterval(function(){ if(document.hidden) return; loadMarket(); }, 5000);
-  setInterval(function(){ if(document.hidden) return; if(S.chartMode === 'lwc' && SYMS[S.sym] && SYMS[S.sym].pair) loadLwcData(SYMS[S.sym], true); }, 15000);
+  /* 실시간 갱신: 시세·차트 1초, 알트/거래대금/주도주 2.5초 */
+  setInterval(function(){ if(document.hidden) return; loadTickers().then(loadPremium); }, 1000);
+  setInterval(function(){ if(document.hidden) return; loadMarket(); }, 2500);
+  setInterval(function(){ if(document.hidden) return; if(S.chartMode === 'lwc' && SYMS[S.sym] && SYMS[S.sym].pair) loadLwcData(SYMS[S.sym], true); }, 10000);
   setInterval(function(){ if(document.hidden) return; loadMA(); }, 60000);
   setInterval(function(){ if(document.hidden) return; loadFng(); }, 180000);
   setInterval(function(){ if(!document.hidden) setClock(); }, 1000);
