@@ -251,6 +251,33 @@
 
   .foot{margin:13px 2px 0; font-size:9.5px; color:#a9b2c0; line-height:1.6}
 
+
+  /* 클릭 가능한 코인 행 & 모달 */
+  .row[data-sym]{cursor:pointer; transition:background .15s; border-radius:8px; padding-left:4px; padding-right:4px; margin-left:-4px; margin-right:-4px}
+  .row[data-sym]:active{background:#f1ede4}
+  .modal-bg{position:fixed; inset:0; z-index:60; background:rgba(15,23,42,.55); -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); display:flex; align-items:flex-end; justify-content:center; padding:12px}
+  .modal-bg[hidden]{display:none}
+  .modal-box{width:100%; max-width:520px; background:#fffdf9; border:1px solid var(--line2); border-radius:20px; padding:18px 16px 20px; box-shadow:0 18px 40px rgba(15,23,42,.25); max-height:85vh; overflow-y:auto; animation:popUp .18s ease-out}
+  @keyframes popUp{from{transform:translateY(16px); opacity:0} to{transform:translateY(0); opacity:1}}
+  .m-hd{display:flex; align-items:flex-start; justify-content:space-between; gap:10px; margin-bottom:10px}
+  .m-title{display:flex; align-items:center; gap:8px; flex-wrap:wrap}
+  .m-sym{font-family:var(--mono); font-size:20px; font-weight:800; color:#0f172a}
+  .m-name{font-size:14px; font-weight:800; color:#475569}
+  .m-rank{font-family:var(--mono); font-size:11px; font-weight:800; background:#f1ede4; color:#334155; padding:2px 7px; border-radius:6px}
+  .m-close{background:#f1ede4; border:0; width:30px; height:30px; border-radius:50%; font-size:15px; font-weight:800; color:#334155; cursor:pointer; flex:none}
+  .m-themes{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px}
+  .m-theme{font-size:11px; font-weight:800; color:#9a3412; background:#ffedd5; border:1px solid #fed7aa; border-radius:7px; padding:3px 9px}
+  .m-desc{font-size:13px; font-weight:600; color:#1e293b; line-height:1.6; background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:12px; margin-bottom:12px}
+  .m-grid{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+  .m-cell{background:var(--card2); border:1px solid var(--line); border-radius:11px; padding:9px 10px}
+  .m-cell .k{font-size:10.5px; font-weight:800; color:#475569}
+  .m-cell .v{font-family:var(--mono); font-size:14px; font-weight:800; color:#0f172a; margin-top:2px}
+  .m-cell .s{font-family:var(--mono); font-size:10.5px; font-weight:700; color:#475569; margin-top:1px}
+  .news-chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:4px; scrollbar-width:none}
+  .news-chips::-webkit-scrollbar{display:none}
+  .news-chips button{flex:none; padding:5px 11px; border-radius:99px; border:1px solid var(--line2); background:#fffdf9; color:#475569; font-size:11.5px; font-weight:800; cursor:pointer}
+  .news-chips button.on{background:#0f172a; border-color:#0f172a; color:#fff}
+
   /* 하단 탭 */
   .nav{
     position:fixed; left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:30;
@@ -259,8 +286,8 @@
     -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
     box-shadow:0 10px 26px rgba(15,23,42,.12), inset 0 1px 0 #fff;
   }
-  .nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:3px 0;
-              background:none; border:0; cursor:pointer; color:#94a0af; font-size:9.5px; font-weight:800; letter-spacing:-.3px}
+  .nav button{flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:2px; padding:3px 0;
+              background:none; border:0; cursor:pointer; color:#64748b; font-size:9px; font-weight:800; letter-spacing:-.4px; white-space:nowrap}
   .nav button .ic{font-size:16px; line-height:1; filter:grayscale(.5); opacity:.75}
   .nav button.on{color:#c2660a}
   .nav button.on .ic{filter:none; opacity:1}
@@ -338,7 +365,7 @@
         <button class="chip" data-go="s-alts">🚀 급등알트</button>
         <button class="chip" data-go="s-vol">💰 $100M↑</button>
         <button class="chip" data-go="s-one">☕ 한줄요약</button>
-        <button class="chip" data-go="s-news">📰 뉴스</button>
+        
       </div>
 
       <section class="card" id="s-ls">
@@ -435,13 +462,7 @@
 
       <div class="tip" id="s-one"></div>
 
-      <section class="card" id="s-news">
-        <div class="card-hd">
-          <span class="ic">📰</span><h2>주요 뉴스</h2>
-          <span class="badge">브리핑</span>
-        </div>
-        <div id="newsList"></div>
-      </section>
+      <button class="more" id="btnGoNews" style="margin-top:11px; background:#fffdf9; border:1px solid var(--line2); padding:11px 0; font-size:12.5px">📰 오늘의 주요 뉴스 보러가기 →</button>
 
       <div class="foot" id="rptFoot2"></div>
     </section>
@@ -471,7 +492,32 @@
       <div class="foot" id="surgeFoot">바이낸스 선물(USDⓈ-M) 기준 · 24시간 상승률 +10% 이상이면서 거래대금 $1억(약 1,380억 원) 이상 터진 주도주만 실시간으로 골라냅니다.</div>
     </section>
 
-    <!-- ═══ 5페이지: 리포트 ═══ -->
+    <!-- ═══ 5페이지: 뉴스 ═══ -->
+    <section class="page" id="p-news" hidden>
+      <div class="news-chips" id="newsFilterChips">
+        <button data-cat="all" class="on">전체</button>
+        <button data-cat="BTC">BTC</button>
+        <button data-cat="미장">미장·거시</button>
+        <button data-cat="알트">알트·수급</button>
+      </div>
+      <section class="card" id="newsPageCard">
+        <div class="card-hd">
+          <span class="ic">📰</span><h2>주요 뉴스</h2>
+          <span class="badge" id="newsPageBadge">브리핑</span>
+        </div>
+        <div id="newsList"></div>
+      </section>
+      <section class="card" id="globalNewsCard">
+        <div class="card-hd">
+          <span class="ic">🌍</span><h2>해외 코인 속보 (자동 번역)</h2>
+          <span class="badge" id="globalNewsBadge">실시간</span>
+        </div>
+        <div id="globalNewsList"><div class="row"><span class="pr">해외 뉴스 번역 중…</span></div></div>
+      </section>
+      <div class="foot">브리핑 뉴스는 매일 07:00 갱신, 해외 속보는 Cointelegraph·CoinDesk 최신 기사를 실시간 한국어로 번역해 보여줍니다.</div>
+    </section>
+
+    <!-- ═══ 6페이지: 리포트 ═══ -->
     <section class="page" id="p-report" hidden>
       <section class="card" id="rpSummary"></section>
       <section class="card" id="rpUs"></section>
@@ -486,9 +532,27 @@
     <button data-tab="summary" class="on"><span class="ic">🏠</span>요약</button>
     <button data-tab="ls"><span class="ic">📊</span>롱·숏</button>
     <button data-tab="alt"><span class="ic">🔥</span>알트</button>
-    <button data-tab="surge"><span class="ic">🎯</span>10%·$100M</button>
-    <button data-tab="report"><span class="ic">📰</span>리포트</button>
+    <button data-tab="surge"><span class="ic">🎯</span>10%↑</button>
+    <button data-tab="news"><span class="ic">📰</span>뉴스</button>
+    <button data-tab="report"><span class="ic">📋</span>리포트</button>
   </nav>
+</div>
+
+<!-- 코인 상세 정보 모달 -->
+<div class="modal-bg" id="coinModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="m-hd">
+      <div class="m-title">
+        <span class="m-sym" id="mSym">BTC</span>
+        <span class="m-name" id="mName">비트코인</span>
+        <span class="m-rank" id="mRank">#1</span>
+      </div>
+      <button class="m-close" id="mClose" aria-label="닫기">✕</button>
+    </div>
+    <div class="m-themes" id="mThemes"></div>
+    <div class="m-desc" id="mDesc">정보를 불러오는 중입니다…</div>
+    <div class="m-grid" id="mGrid"></div>
+  </div>
 </div>
 
 <script>
@@ -1012,10 +1076,71 @@ function loadMarket(){
   }
 }
 
+var COIN_INFO = {
+  BTC:{n:'비트코인', t:['디지털 금','결제·가치저장','ETF'], d:'최초이자 최대 시가총액의 암호화폐로, 기관 ETF 자금과 거시경제 흐름의 기준점입니다.'},
+  ETH:{n:'이더리움', t:['레이어1','스마트컨트랙트','ETF'], d:'디파이(DeFi)·NFT·L2 생태계의 중심이 되는 대표 스마트컨트랙트 플랫폼입니다.'},
+  SOL:{n:'솔라나', t:['레이어1','미국 코인','밈코인 생태계'], d:'초고속·저수수료 블록체인으로 밈코인·DEX 거래량이 가장 활발한 대표 L1입니다.'},
+  XRP:{n:'리플', t:['결제·송금','미국 코인','ETF 기대'], d:'은행·기관 간 국제 송금을 빠르게 처리하는 결제 특화 암호화폐입니다.'},
+  BNB:{n:'비앤비', t:['거래소 코인','레이어1'], d:'세계 최대 거래소 바이낸스 및 BNB 체인 생태계의 핵심 유틸리티 토큰입니다.'},
+  DOGE:{n:'도지코인', t:['밈코인','결제','머스크'], d:'시바이누 캐릭터에서 시작된 원조 밈코인으로 시총 1위 밈코인입니다.'},
+  ADA:{n:'에이다(카르다노)', t:['레이어1','미국 코인'], d:'학술적 검증을 기반으로 설계된 지분증명(PoS) 스마트컨트랙트 플랫폼입니다.'},
+  AVAX:{n:'아발란체', t:['레이어1','RWA·기관'], d:'서브넷 구조로 기관용 블록체인과 RWA(실물자산 토큰화)에 강점을 가진 L1입니다.'},
+  SUI:{n:'수이', t:['레이어1','신흥 L1','게임'], d:'메타(구 페이스북) 출신 개발진이 만든 초고속 병렬 처리 레이어1 블록체인입니다.'},
+  TRX:{n:'트론', t:['레이어1','스테이블 송금'], d:'USDT(테더) 전송량이 가장 많은 저수수료 결제·콘텐츠 플랫폼입니다.'},
+  LINK:{n:'체인링크', t:['오라클','RWA','디파이'], d:'블록체인과 현실 세계 데이터를 연결하는 1위 탈중앙 오라클 네트워크입니다.'},
+  TON:{n:'톤코인', t:['텔레그램','레이어1'], d:'텔레그램 메신저와 연동되어 미니앱·결제 생태계를 확장하는 블록체인입니다.'},
+  SHIB:{n:'시바이누', t:['밈코인','이더리움 생태계'], d:'도지코인 라이벌로 시작해 자체 L2(시바리움)까지 확장한 대형 밈코인입니다.'},
+  PEPE:{n:'페페', t:['밈코인','개구리 테마'], d:'이더리움 기반 대표 개구리 밈코인으로 변동성과 거래대금이 매우 큰 종목입니다.'},
+  WIF:{n:'도그위프햇', t:['밈코인','솔라나 생태계'], d:'모자 쓴 강아지 밈으로 솔라나 생태계 급등을 이끈 대표 밈코인입니다.'},
+  BONK:{n:'봉크', t:['밈코인','솔라나 생태계'], d:'솔라나 커뮤니티 부흥과 함께 성장한 대표 강아지 테마 밈코인입니다.'},
+  FLOKI:{n:'플로키', t:['밈코인','메타버스'], d:'일론 머스크 반려견 이름에서 유래한 밈코인으로 디파이·게임 생태계를 구축 중입니다.'},
+  BOME:{n:'북오브밈', t:['밈코인','솔라나 생태계'], d:'솔라나 기반 밈 저장소 프로젝트로 단기간에 바이낸스 상장에 성공한 밈코인입니다.'},
+  ORDI:{n:'오디널스', t:['BRC-20','비트코인 생태계'], d:'비트코인 네트워크 위에 데이터를 새기는 오디널스 프로토콜 대표 토큰입니다.'},
+  WLD:{n:'월드코인', t:['AI','홍채인증','샘 알트만'], d:'OpenAI 샘 알트만이 참여한 홍채 인식 기반 글로벌 신원·AI 프로젝트입니다.'},
+  FET:{n:'인공초지능연합(ASI)', t:['AI','에이전트'], d:'Fetch.ai·SingularityNET 등이 합병해 만든 대표 AI 에이전트 연합 코인입니다.'},
+  TAO:{n:'비텐서', t:['AI','탈중앙 머신러닝'], d:'전 세계 AI 모델들이 지식을 공유하고 보상을 받는 탈중앙 AI 네트워크 대장주입니다.'},
+  RENDER:{n:'렌더', t:['AI','GPU 연산','DePIN'], d:'유휴 GPU 그래픽 연산력을 AI·3D 렌더링에 빌려주고 보상을 받는 프로젝트입니다.'},
+  RNDR:{n:'렌더', t:['AI','GPU 연산','DePIN'], d:'유휴 GPU 그래픽 연산력을 AI·3D 렌더링에 빌려주고 보상을 받는 프로젝트입니다.'},
+  NEAR:{n:'니어프로토콜', t:['레이어1','AI','체인추상화'], d:'사용자 친화적 샤딩 기반 L1이며 최근 AI·체인추상화 테마로 주목받고 있습니다.'},
+  APT:{n:'앱토스', t:['레이어1','Move 언어'], d:'메타 출신 팀이 Move 언어로 개발한 고성능 레이어1 블록체인입니다.'},
+  ARB:{n:'아비트럼', t:['레이어2','이더리움 확장'], d:'이더리움 수수료를 낮추고 속도를 높이는 대표 옵티미스틱 롤업 L2입니다.'},
+  OP:{n:'옵티미즘', t:['레이어2','슈퍼체인'], d:'이더리움 L2 대표 주자로 코인베이스(Base) 등의 기반 기술을 제공합니다.'},
+  STRK:{n:'스타크넷', t:['레이어2','영지식증명(ZK)'], d:'ZK-STARK 기술을 사용하는 고성능 이더리움 영지식 롤업 L2입니다.'},
+  ZK:{n:'지케이싱크', t:['레이어2','영지식증명(ZK)'], d:'영지식 증명 기술을 통해 이더리움 확장성과 보안을 동시에 높이는 L2입니다.'},
+  SEI:{n:'세이', t:['레이어1','트레이딩 특화'], d:'탈중앙 거래소(DEX)와 초고속 트레이딩에 최적화된 레이어1 블록체인입니다.'},
+  TIA:{n:'셀레스티아', t:['모듈러 블록체인','데이터 가용성'], d:'블록체인 실행과 데이터 저장을 분리한 최초의 모듈러 블록체인 프로젝트입니다.'},
+  INJ:{n:'인젝티브', t:['디파이','레이어1','AI'], d:'오더북 기반 파생상품·현물 거래 등 금융 애플리케이션에 특화된 L1입니다.'},
+  AAVE:{n:'에이브', t:['디파이','렌딩 대장'], d:'암호화폐를 담보로 맡기고 빌릴 수 있는 세계 최대 탈중앙 대출(렌딩) 프로토콜입니다.'},
+  UNI:{n:'유니스왑', t:['디파이','DEX 대장'], d:'이더리움 기반 세계 최대 탈중앙 거래소(DEX)의 거버넌스 토큰입니다.'},
+  ENA:{n:'에테나', t:['디파이','합성달러(USDe)','수익형'], d:'선물 펀딩비를 활용해 이자를 지급하는 합성 달러 USDe 발행 프로토콜입니다.'},
+  ONDO:{n:'온도파이낸스', t:['RWA','미국 국채'], d:'블랙록 등과 연계해 미국 국채 등 실물자산(RWA)을 토큰화하는 대표 RWA 코인입니다.'},
+  PENDLE:{n:'펜들', t:['디파이','이자거래'], d:'코인의 원금과 미래 이자 수익을 분리해 거래하는 혁신적 디파이 프로토콜입니다.'},
+  STX:{n:'스택스', t:['비트코인 L2','스마트컨트랙트'], d:'비트코인 네트워크 위에서 스마트컨트랙트와 디파이를 구현하는 대표 비트코인 L2입니다.'},
+  BCH:{n:'비트코인캐시', t:['결제','비트코인 포크'], d:'비트코인에서 블록 크기를 키워 결제 속도와 수수료를 개선하려 분화한 코인입니다.'},
+  LTC:{n:'라이트코인', t:['결제','디지털 은'], d:'비트코인 기반 코드를 수정해 블록 생성 속도를 4배 빠르게 만든 구형 결제 코인입니다.'},
+  FIL:{n:'파일코인', t:['스토리지','DePIN','AI'], d:'전 세계 유휴 저장 공간을 연결해 데이터를 보관하는 탈중앙 스토리지 네트워크입니다.'},
+  HBAR:{n:'헤데라', t:['기업형 DLT','미국 코인'], d:'구글·IBM 등 대기업이 운영 위원회로 참여하는 초고속 기업형 분산원장입니다.'},
+  DOT:{n:'폴카닷', t:['레이어0','인터체인'], d:'서로 다른 블록체인들을 하나로 연결하는 멀티체인 허브 플랫폼입니다.'},
+  TRUMP:{n:'오피셜 트럼프', t:['밈코인','정치·트럼프'], d:'도널드 트럼프 대통령 취임 전후로 발행된 공식 솔라나 기반 밈코인입니다.'},
+  PENGU:{n:'펏지 펭귄', t:['밈코인','NFT'], d:'인기 NFT 브랜드 펏지 펭귄이 출시한 커뮤니티 토큰으로 굿즈·IP 사업을 전개합니다.'},
+  VIRTUAL:{n:'버추얼 프로토콜', t:['AI 에이전트','베이스 체인'], d:'누구나 AI 에이전트를 만들고 토큰화해 수익을 공유할 수 있는 대표 AI 플랫폼입니다.'},
+  AIXBT:{n:'에이아이엑스비티', t:['AI 에이전트','크립토 분석'], d:'가상자산 시장 데이터와 X(트위터) 동향을 24시간 분석하는 AI 에이전트 코인입니다.'},
+  EDEN:{n:'에덴', t:['MEV·인프라','저시총 급등'], d:'블록체인 트랜잭션 순서 최적화(MEV) 보호 및 인프라를 제공하는 프로젝트입니다.'},
+  CFX:{n:'컨플럭스', t:['레이어1','중국 테마'], d:'중국 정부·기업과 협력을 이어가는 하이브리드 합의 기반 대표 중화권 레이어1입니다.'},
+  MON:{n:'모나드/몬', t:['게임·생태계','저시총'], d:'고성능 생태계 및 웹3 게임/토큰 프로젝트 관련 종목입니다.'},
+  SHELL:{n:'마이쉘', t:['AI 에이전트','바이낸스 런치풀'], d:'사용자가 직접 AI 챗봇과 음성 에이전트를 만들고 수익화하는 웹3 AI 플랫폼입니다.'},
+  XPL:{n:'엑스피엘', t:['신규 상장','알트'], d:'최근 거래량 유입과 함께 단기 변동성이 확대된 신규/중소형 알트코인입니다.'},
+  HYPE:{n:'하이퍼리퀴드', t:['탈중앙 선물(Perp DEX)','고래'], d:'바이낸스급 속도를 구현한 온체인 무기한 선물 거래소 1위 프로젝트입니다.'},
+  KAITO:{n:'카이토', t:['AI','인포파이(InfoFi)'], d:'크립토 시장 정보와 소셜 데이터 관심도를 AI로 정량화하는 인포파이 플랫폼입니다.'},
+  BERA:{n:'베라체인', t:['레이어1','유동성 증명'], d:'유동성 공급이 곧 네트워크 보안이 되는 PoL 합의를 채택한 신흥 레이어1입니다.'},
+  MOVE:{n:'무브먼트', t:['레이어2','Move 언어'], d:'이더리움 생태계에 메타의 Move 언어 보안성과 속도를 도입한 L2 프로젝트입니다.'},
+  EIGEN:{n:'아이겐레이어', t:['리스테이킹','이더리움 인프라'], d:'스테이킹된 이더리움을 다른 서비스 보안에 재활용하는 리스테이킹 대장주입니다.'}
+};
+
 function rowHtml(a, i, showVol){
   var mc = (S.mcaps && S.mcaps[a.symbol]) ? S.mcaps[a.symbol] : null;
   var mcHtml = mc ? '<span class="mcap">시총 ' + volFmt(mc) + ' (' + krwVolFmt(mc) + ')</span>' : '';
-  return '<div class="row">' +
+  return '<div class="row" data-sym="' + esc(a.symbol) + '">' +
     '<span class="rk">' + (i + 1) + '</span>' +
     '<div class="sym-wrap">' +
       '<div class="sym-top"><span class="sym">' + esc(a.symbol) + '</span><span class="pr">$' + pfmt(a.price) + '</span></div>' +
@@ -1030,15 +1155,142 @@ function loadMarketCaps(){
   return getJSON('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1', 9000)
     .then(function(rows){
       if(!Array.isArray(rows)) return;
-      var map = {};
+      var map = {}, ids = {}, ranks = {}, names = {};
       for(var i=0; i<rows.length; i++){
         var s = (rows[i].symbol || '').toUpperCase();
         var mc = parseFloat(rows[i].market_cap);
-        if(s && mc > 0 && (!map[s] || mc > map[s])) map[s] = mc;
+        if(s && mc > 0 && (!map[s] || mc > map[s])){
+          map[s] = mc;
+          ids[s] = rows[i].id;
+          ranks[s] = rows[i].market_cap_rank;
+          names[s] = rows[i].name;
+        }
       }
-      S.mcaps = map;
+      S.mcaps = map; S.cgIds = ids; S.mcRanks = ranks; S.cgNames = names;
       renderAlts(); renderVol(); renderSurge();
     }).catch(function(){});
+}
+
+function openCoinModal(sym){
+  var modal = $('#coinModal');
+  if(!modal) return;
+  var info = COIN_INFO[sym] || null;
+  var cgName = (S.cgNames && S.cgNames[sym]) ? S.cgNames[sym] : '';
+  var mc = (S.mcaps && S.mcaps[sym]) ? S.mcaps[sym] : null;
+  var rank = (S.mcRanks && S.mcRanks[sym]) ? S.mcRanks[sym] : null;
+
+  // 현재 목록에서 시세/등락률/거래대금 찾기
+  var item = null;
+  var pools = [].concat(S.vol100 || [], S.alts || [], S.surge || [], S.nearSurge || []);
+  for(var i=0; i<pools.length; i++){
+    if(pools[i].symbol === sym){ item = pools[i]; break; }
+  }
+
+  $('#mSym').textContent = sym;
+  $('#mName').textContent = info ? info.n : (cgName || '알트코인');
+  $('#mRank').textContent = rank ? ('시총 #' + rank) : '시총 순위 미집계';
+  $('#mRank').style.display = rank ? 'inline-block' : 'none';
+
+  var themes = info ? info.t : ['크립토'];
+  $('#mThemes').innerHTML = themes.map(function(t){ return '<span class="m-theme">#' + esc(t) + '</span>'; }).join('');
+  $('#mDesc').textContent = info ? info.d : '실시간 코인게코 데이터를 조회하고 있습니다…';
+
+  var priceStr = item ? ('$' + pfmt(item.price)) : '—';
+  var chgStr = item ? sgn(item.change, 2) : '—';
+  var chgCls = item ? cls(item.change) : '';
+  var volStr = item ? volFmt(item.vol) : '—';
+  var volKrw = item ? krwVolFmt(item.vol) : '';
+  var mcStr = mc ? volFmt(mc) : '미집계';
+  var mcKrw = mc ? krwVolFmt(mc) : '250위권 밖';
+
+  $('#mGrid').innerHTML =
+    '<div class="m-cell"><div class="k">현재가 / 24h 등락</div><div class="v">' + priceStr + '</div><div class="s ' + chgCls + '">' + chgStr + '</div></div>' +
+    '<div class="m-cell"><div class="k">시가총액</div><div class="v">' + mcStr + '</div><div class="s">' + mcKrw + '</div></div>' +
+    '<div class="m-cell"><div class="k">24h 거래대금</div><div class="v">' + volStr + '</div><div class="s">' + volKrw + '</div></div>' +
+    '<div class="m-cell"><div class="k">시장 기준</div><div class="v" style="font-size:12.5px">' + (S.marketMode === 'futures' ? '바이낸스 선물' : '바이낸스 현물') + '</div><div class="s">USDT 페어</div></div>';
+
+  modal.hidden = false;
+  try{ history.pushState({coinModal: sym}, ''); }catch(e){}
+
+  // 사전에 없는 코인이고 CoinGecko ID가 있으면 실시간 카테고리/설명 보완 조회
+  if(!info && S.cgIds && S.cgIds[sym]){
+    getJSON('https://api.coingecko.com/api/v3/coins/' + encodeURIComponent(S.cgIds[sym]) + '?localization=true&tickers=false&market_data=false&community_data=false&developer_data=false', 6000)
+      .then(function(d){
+        if(!d || $('#mSym').textContent !== sym) return;
+        var cats = (d.categories || []).filter(Boolean).slice(0,4);
+        if(cats.length) $('#mThemes').innerHTML = cats.map(function(c){ return '<span class="m-theme">#' + esc(c) + '</span>'; }).join('');
+        var desc = (d.description && (d.description.ko || d.description.en)) ? (d.description.ko || d.description.en) : '';
+        desc = desc.replace(/<[^>]+>/g, '').trim();
+        if(desc) $('#mDesc').textContent = desc.length > 220 ? desc.slice(0, 220) + '…' : desc;
+        else $('#mDesc').textContent = (d.name || sym) + ' 프로젝트 토큰입니다.';
+      }).catch(function(){
+        if($('#mSym').textContent === sym) $('#mDesc').textContent = (cgName || sym) + ' — 단기 거래량·변동성이 발생한 알트코인입니다.';
+      });
+  } else if(!info){
+    $('#mDesc').textContent = sym + ' — 바이낸스 상장 코인입니다 (시총 250위권 외 저시총 종목일 수 있습니다).';
+  }
+}
+
+function closeCoinModal(fromPop){
+  var modal = $('#coinModal');
+  if(!modal || modal.hidden) return;
+  modal.hidden = true;
+  if(!fromPop && history.state && history.state.coinModal){
+    try{ history.back(); }catch(e){}
+  }
+}
+
+function loadGlobalNews(){
+  var feeds = [
+    {src:'Cointelegraph', url:'https://api.rss2json.com/v1/api.json?rss_url=https://cointelegraph.com/rss'},
+    {src:'CoinDesk', url:'https://api.rss2json.com/v1/api.json?rss_url=https://www.coindesk.com/arc/outboundfeeds/rss/'}
+  ];
+  Promise.all(feeds.map(function(f){
+    return getJSON(f.url, 8000).then(function(j){
+      return (j && Array.isArray(j.items) ? j.items.slice(0, 5) : []).map(function(it){
+        return {src: f.src, title: (it.title || '').trim(), link: it.link, date: it.pubDate};
+      });
+    }).catch(function(){ return []; });
+  })).then(function(lists){
+    var merged = [].concat(lists[0] || [], lists[1] || []).filter(function(x){ return x.title; });
+    if(!merged.length){
+      if($('#globalNewsList')) $('#globalNewsList').innerHTML = '<div style="padding:12px; color:#64748b; font-size:12px;">해외 뉴스를 불러오지 못했습니다.</div>';
+      return;
+    }
+    merged.sort(function(a,b){ return new Date(b.date || 0) - new Date(a.date || 0); });
+    merged = merged.slice(0, 10);
+
+    var joined = merged.map(function(x){ return x.title.replace(/\n/g, ' '); }).join('\n');
+    var trUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=' + encodeURIComponent(joined);
+    return getJSON(trUrl, 8000).then(function(tr){
+      var fullKo = (tr && Array.isArray(tr[0])) ? tr[0].map(function(seg){ return seg[0]; }).join('') : '';
+      var koLines = fullKo.split('\n');
+      renderGlobalNews(merged, koLines);
+    }).catch(function(){
+      renderGlobalNews(merged, []);
+    });
+  });
+}
+
+function renderGlobalNews(items, koLines){
+  var box = $('#globalNewsList');
+  if(!box) return;
+  box.innerHTML = items.map(function(it, idx){
+    var ko = (koLines[idx] || '').trim() || it.title;
+    var dt = '';
+    if(it.date){
+      var d = new Date(it.date.replace(' ', 'T') + 'Z');
+      if(!isNaN(d.getTime())){
+        var kst = new Date(d.getTime() + 9*3600*1000);
+        dt = ('0' + (kst.getUTCMonth()+1)).slice(-2) + '/' + ('0' + kst.getUTCDate()).slice(-2) + ' ' + ('0' + kst.getUTCHours()).slice(-2) + ':' + ('0' + kst.getUTCMinutes()).slice(-2);
+      }
+    }
+    return '<a class="news" href="' + esc(it.link || '#') + '" target="_blank" rel="noopener" style="display:block; text-decoration:none; color:inherit">' +
+      '<div class="nt"><span class="t2">' + esc(it.src) + '</span><span class="w2">' + esc(dt) + '</span></div>' +
+      '<div class="ttl" style="color:#0f172a">' + esc(ko) + '</div>' +
+      '<div class="dsc" style="color:#64748b; font-size:10.5px">' + esc(it.title) + '</div>' +
+    '</a>';
+  }).join('');
 }
 function renderAlts(){
   var top = S.alts.slice(0,5);
@@ -1485,6 +1737,45 @@ function boot(){
     if(lwcChart){ var h = $('#tvChart'); if(h) lwcChart.applyOptions({ width: h.clientWidth }); }
   });
 
+
+  /* 코인 행 클릭 → 상세 모달 */
+  document.addEventListener('click', function(e){
+    var row = e.target.closest ? e.target.closest('.row[data-sym]') : null;
+    if(row){
+      var sym = row.getAttribute('data-sym');
+      if(sym) openCoinModal(sym);
+    }
+  });
+  if($('#mClose')) $('#mClose').addEventListener('click', function(){ closeCoinModal(false); });
+  if($('#coinModal')) $('#coinModal').addEventListener('click', function(e){
+    if(e.target === $('#coinModal')) closeCoinModal(false);
+  });
+  window.addEventListener('popstate', function(){
+    if($('#coinModal') && !$('#coinModal').hidden) closeCoinModal(true);
+  });
+
+  /* 1페이지 뉴스 바로가기 버튼 */
+  if($('#btnGoNews')) $('#btnGoNews').addEventListener('click', function(){ switchTab('news'); });
+
+  /* 뉴스 탭 카테고리 필터 */
+  $$('#newsFilterChips button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var cat = b.getAttribute('data-cat');
+      $$('#newsFilterChips button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      if(S.brief && S.brief.news){
+        var list = (cat === 'all') ? S.brief.news : S.brief.news.filter(function(n){ return (n.tag || '').indexOf(cat) >= 0; });
+        var htmlNews = list.map(function(n){
+          return '<div class="news">' +
+            '<div class="nt"><span class="t2">' + esc(n.tag) + '</span><span class="w2">' + esc(n.when) + '</span></div>' +
+            '<div class="ttl">' + esc(n.title) + '</div>' +
+            '<div class="dsc">' + esc(n.desc) + '</div>' +
+          '</div>';
+        }).join('');
+        if($('#newsList')) $('#newsList').innerHTML = htmlNews || '<div style="padding:14px; text-align:center; color:#64748b; font-size:12px;">해당 분야 뉴스가 없습니다.</div>';
+      }
+    });
+  });
+
   /* 탭 */
   $$('#nav button').forEach(function(b){
     b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
@@ -1509,6 +1800,7 @@ function boot(){
   loadTickers().then(function(){ loadPremium(); });
   loadMarket();
   loadMarketCaps();
+  loadGlobalNews();
   loadFng();
   setClock();
 
