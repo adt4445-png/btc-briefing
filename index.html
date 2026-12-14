@@ -640,23 +640,23 @@ function mountLwcChart(s){
     wickDownColor: '#f85149'
   });
 
-  // 사용자가 명시한 3색 이평선
+  // 사용자가 명시한 3색 이평선 (굵기 얇게 + 우측 가격 라벨 숨김)
   lwcMa100 = lwcChart.addLineSeries({
-    color: '#ffffff',
-    lineWidth: 2,
-    title: '100선',
+    color: 'rgba(255, 255, 255, 0.85)',
+    lineWidth: 1,
+    lastValueVisible: false,
     priceLineVisible: false
   });
   lwcMa200 = lwcChart.addLineSeries({
-    color: '#3b82f6',
-    lineWidth: 2,
-    title: '200선',
+    color: 'rgba(59, 130, 246, 0.9)',
+    lineWidth: 1,
+    lastValueVisible: false,
     priceLineVisible: false
   });
   lwcMa300 = lwcChart.addLineSeries({
-    color: '#ef4444',
-    lineWidth: 2,
-    title: '300선',
+    color: 'rgba(239, 68, 68, 0.9)',
+    lineWidth: 1,
+    lastValueVisible: false,
     priceLineVisible: false
   });
 
