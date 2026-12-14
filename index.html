@@ -15,6 +15,7 @@
 <meta name="apple-mobile-web-app-title" content="BTC 브리핑">
 <meta name="mobile-web-app-capable" content="yes">
 <script src="https://s3.tradingview.com/tv.js" onerror="window.__tvScriptFailed=true"></script>
+<script src="https://unpkg.com/lightweight-charts@4.2.2/dist/lightweight-charts.standalone.production.js"></script>
 <style>
   :root{
     --bg:#f5f2e9; --card:#fffdf9; --card2:#fbf8f1; --line:#e7e2d6; --line2:#ded7c7;
@@ -76,6 +77,17 @@
   .chg{font-family:var(--mono); font-size:11.5px; font-weight:700; padding:3px 7px; border-radius:7px}
   .chg.up{color:#4ade80; background:rgba(18,185,129,.14); border:1px solid rgba(18,185,129,.34)}
   .chg.dn{color:#fca5a5; background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.34)}
+  
+  /* 차트 모드 및 타임프레임 */
+  .chart-ctrls{display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; gap:8px; flex-wrap:wrap}
+  .tf-seg, .mode-seg{display:flex; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12); border-radius:9px; padding:2px}
+  .tf-seg button, .mode-seg button{
+    background:none; border:0; color:#94a3b8; font-size:10px; font-weight:700; padding:3px 8px; border-radius:7px; cursor:pointer;
+  }
+  .tf-seg button.on, .mode-seg button.on{background:#22324c; color:#58a6ff; box-shadow:0 1px 3px rgba(0,0,0,.3)}
+  .tf-seg button:hover, .mode-seg button:hover{color:#fff}
+  #lwcChartBox{position:relative; width:100%; height:280px}
+
   .hero-sub{margin-top:2px; font-family:var(--mono); font-size:9.5px; color:#67799a}
   .ma-badges{display:flex; gap:6px; margin:9px 0 8px; flex-wrap:wrap}
   .ma-b{display:flex; align-items:center; gap:5px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.11);
@@ -271,7 +283,23 @@
             <button data-sym="eth">ETH</button>
             <button data-sym="ndx">나스닥</button>
           </div>
-          <div class="tfnote">트레이딩뷰 · 1일봉</div>
+          <div class="mode-seg" id="chartModeSeg">
+            <button data-mode="color" class="on" title="100흰·200파·300빨 3색선 차트">⚡ 3색선 차트</button>
+            <button data-mode="tv" title="트레이딩뷰 공식 위젯">📺 TV 위젯</button>
+          </div>
+        </div>
+        <div class="chart-ctrls" id="chartCtrlRow">
+          <div class="tf-seg" id="tfSeg">
+            <button data-tf="15m">15분</button>
+            <button data-tf="1h">1시간</button>
+            <button data-tf="4h">4시간</button>
+            <button data-tf="1d" class="on">1일봉</button>
+          </div>
+          <div style="font-size:10px; color:#94a3b8; font-family:var(--mono);">
+            <span style="color:#ffffff;">● 100흰</span>
+            <span style="color:#3b82f6; margin-left:4px;">● 200파</span>
+            <span style="color:#ef4444; margin-left:4px;">● 300빨</span>
+          </div>
         </div>
         <div class="price-row">
           <div class="price" id="price"><span class="u">$</span>47,853</div>
@@ -289,7 +317,7 @@
             </div>
           </div>
         </div>
-        <div class="tv-note">차트는 트레이딩뷰 위젯입니다. 손가락으로 확대·이동, 아래 툴바에서 분·시간·일봉 전환도 됩니다.</div>
+        <div class="tv-note" id="chartNote">100선(흰색) · 200선(파랑) · 300선(빨강) 실시간 차트입니다. 손가락으로 확대·축소·드래그할 수 있습니다.</div>
       </section>
 
       <div class="chips" id="chips">
@@ -516,21 +544,183 @@ function binance(path){
   return tryHost();
 }
 
-/* ═════════ 트레이딩뷰 위젯 ═════════ */
+/* ═════════ 차트 엔진 (LightweightCharts 3색선 + TradingView 위젯 폴백) ═════════ */
 var tvWidget = null;
+var lwcChart = null;
+var lwcCandles = null;
+var lwcMa100 = null;
+var lwcMa200 = null;
+var lwcMa300 = null;
+var lwcLastCandle = null;
+
+S.chartMode = S.chartMode || 'color'; // 'color' or 'tv'
+S.chartTf = S.chartTf || '1d';
+
 function showTvFallback(on){
   var f = $('#tvFallback');
   if(f) f.hidden = !on;
 }
+
 function mountChart(){
   var s = SYMS[S.sym];
   var host = $('#tvChart');
   if(!host) return;
+
+  // Cleanup existing chart
   if(tvWidget && typeof tvWidget.remove === 'function'){ try{ tvWidget.remove(); }catch(e){} }
   tvWidget = null;
+  if(lwcChart && typeof lwcChart.remove === 'function'){ try{ lwcChart.remove(); }catch(e){} }
+  lwcChart = null;
   host.innerHTML = '';
   showTvFallback(false);
 
+  var ctrlRow = $('#chartCtrlRow');
+  var noteEl = $('#chartNote');
+
+  // 나스닥이거나 사용자가 TV 위젯 모드를 고른 경우: 트레이딩뷰 위젯
+  if(!s.pair || S.chartMode === 'tv'){
+    if(ctrlRow) ctrlRow.style.display = s.pair ? 'flex' : 'none';
+    if(noteEl) noteEl.textContent = '차트는 트레이딩뷰 공식 위젯입니다. 손가락으로 확대·이동할 수 있습니다.';
+    mountTvWidget(s);
+    return;
+  }
+
+  // BTC/ETH 3색선 차트 모드: LightweightCharts 엔진
+  if(ctrlRow) ctrlRow.style.display = 'flex';
+  if(noteEl) noteEl.textContent = '100선(흰색) · 200선(파랑) · 300선(빨강) 실시간 차트입니다. 손가락으로 확대·축소·드래그할 수 있습니다.';
+
+  if(typeof LightweightCharts === 'undefined'){
+    // 만약 CDN 차단 시 TV 위젯으로 폴백
+    mountTvWidget(s);
+    return;
+  }
+
+  mountLwcChart(s);
+}
+
+function mountLwcChart(s){
+  var host = $('#tvChart');
+  var w = host.clientWidth || 360;
+  var h = host.clientHeight || 280;
+
+  lwcChart = LightweightCharts.createChart(host, {
+    width: w,
+    height: h,
+    layout: {
+      background: { color: '#0b1220' },
+      textColor: '#94a3b8',
+      fontSize: 11,
+      fontFamily: 'JetBrains Mono, monospace'
+    },
+    grid: {
+      vertLines: { color: '#162136' },
+      horzLines: { color: '#162136' }
+    },
+    crosshair: {
+      mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: '#475569', width: 1, style: 3 },
+      horzLine: { color: '#475569', width: 1, style: 3 }
+    },
+    rightPriceScale: {
+      borderColor: '#24324a',
+      scaleMargins: { top: 0.1, bottom: 0.1 }
+    },
+    timeScale: {
+      borderColor: '#24324a',
+      timeVisible: S.chartTf !== '1d'
+    }
+  });
+
+  lwcCandles = lwcChart.addCandlestickSeries({
+    upColor: '#2ea043',
+    downColor: '#f85149',
+    borderUpColor: '#2ea043',
+    borderDownColor: '#f85149',
+    wickUpColor: '#2ea043',
+    wickDownColor: '#f85149'
+  });
+
+  // 사용자가 명시한 3색 이평선
+  lwcMa100 = lwcChart.addLineSeries({
+    color: '#ffffff',
+    lineWidth: 2,
+    title: '100선',
+    priceLineVisible: false
+  });
+  lwcMa200 = lwcChart.addLineSeries({
+    color: '#3b82f6',
+    lineWidth: 2,
+    title: '200선',
+    priceLineVisible: false
+  });
+  lwcMa300 = lwcChart.addLineSeries({
+    color: '#ef4444',
+    lineWidth: 2,
+    title: '300선',
+    priceLineVisible: false
+  });
+
+  loadLwcData(s);
+}
+
+function loadLwcData(s){
+  if(!s.pair) return;
+  var tf = S.chartTf || '1d';
+  binance('/api/v3/klines?symbol=' + s.pair + '&interval=' + tf + '&limit=500').then(function(k){
+    if(!Array.isArray(k) || k.length < 30 || !lwcCandles) return;
+    var candles = [];
+    for(var i=0; i<k.length; i++){
+      candles.push({
+        time: Math.floor(k[i][0] / 1000),
+        open: parseFloat(k[i][1]),
+        high: parseFloat(k[i][2]),
+        low: parseFloat(k[i][3]),
+        close: parseFloat(k[i][4])
+      });
+    }
+    lwcLastCandle = candles[candles.length - 1];
+    lwcCandles.setData(candles);
+
+    // 이동평균선 계산
+    function calcMA(data, period){
+      var res = [];
+      if(data.length < period) return res;
+      for(var i = period - 1; i < data.length; i++){
+        var sum = 0;
+        for(var j = i - period + 1; j <= i; j++){
+          sum += data[j].close;
+        }
+        res.push({ time: data[i].time, value: sum / period });
+      }
+      return res;
+    }
+
+    var ma100Data = calcMA(candles, 100);
+    var ma200Data = calcMA(candles, 200);
+    var ma300Data = calcMA(candles, 300);
+
+    if(lwcMa100 && ma100Data.length) lwcMa100.setData(ma100Data);
+    if(lwcMa200 && ma200Data.length) lwcMa200.setData(ma200Data);
+    if(lwcMa300 && ma300Data.length) lwcMa300.setData(ma300Data);
+
+    // 최신 배지 수치 갱신
+    if(tf === '1d'){
+      S.ma = {
+        m100: ma100Data.length ? ma100Data[ma100Data.length - 1].value : null,
+        m200: ma200Data.length ? ma200Data[ma200Data.length - 1].value : null,
+        m300: ma300Data.length ? ma300Data[ma300Data.length - 1].value : null
+      };
+      renderMaBadges();
+    }
+
+    if(lwcChart && lwcChart.timeScale) lwcChart.timeScale().fitContent();
+  }).catch(function(e){
+    console.warn('lwc load error:', e);
+  });
+}
+
+function mountTvWidget(s){
+  var host = $('#tvChart');
   if(!window.TradingView || !window.TradingView.widget){
     showTvFallback(true);
     return;
@@ -555,13 +745,11 @@ function mountChart(){
     calendar: false
   };
   if(s.pair){
-    /* 100·200·300 단순이동평균 (기간은 인스턴스별 지정) */
     cfg.studies = [
       {id:'MASimple@tv-basicstudies', inputs:{length:100}},
       {id:'MASimple@tv-basicstudies', inputs:{length:200}},
       {id:'MASimple@tv-basicstudies', inputs:{length:300}}
     ];
-    cfg.studies_overrides = {'moving average.ma.linewidth':2};
   }
   try{
     tvWidget = new TradingView.widget(cfg);
@@ -572,7 +760,6 @@ function mountChart(){
   watchChart();
 }
 
-/* 위젯 iframe이 뜨는지 20초까지 지켜보고, 그래도 없으면 안내를 띄운다 */
 var chartWatch = null;
 function watchChart(){
   if(chartWatch) clearInterval(chartWatch);
