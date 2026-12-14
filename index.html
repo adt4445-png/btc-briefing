@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f2e9">
+<meta name="color-scheme" content="light">
+<meta name="description" content="비트코인·이더리움·나스닥 실시간 차트와 5대 거래소 롱/숏 비율, 급등 알트, 거래대금 100M 달러 이상 종목까지 한눈에 보는 모닝 브리핑">
+<title>비트코인 브리핑</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="BTC 브리핑">
+<meta name="mobile-web-app-capable" content="yes">
+<script src="https://s3.tradingview.com/tv.js" onerror="window.__tvScriptFailed=true"></script>
+<style>
+  :root{
+    --bg:#f5f2e9; --card:#fffdf9; --card2:#fbf8f1; --line:#e7e2d6; --line2:#ded7c7;
+    --ink:#0f172a; --sub:#64748b; --muted:#94a0af;
+    --btc:#f7931a; --up:#0a8f63; --down:#d24545;
+    --bar-up:#12b981; --bar-down:#ef4444;
+    --dark:#0f172a; --dark2:#16213a; --dark-line:#26334d;
+    --ma100:#ffffff; --ma200:#3b82f6; --ma300:#ef4444;
+    --mono:'JetBrains Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg); color:var(--ink); overflow-x:hidden;
+    font-family:'Pretendard',-apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;
+    font-size:14px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:640px; margin:0 auto; padding:0 14px calc(96px + env(safe-area-inset-bottom))}
+  button{font-family:inherit}
+
+  /* 헤더 */
+  .hd{display:flex; align-items:center; justify-content:space-between; gap:10px; padding:16px 0 12px}
+  .brand{display:flex; align-items:center; gap:10px; min-width:0}
+  .logo{
+    width:40px; height:40px; flex:none; border-radius:13px; display:grid; place-items:center;
+    background:linear-gradient(145deg,#f9a63f,#e07b06 78%);
+    color:#fff; font-weight:800; font-size:21px; line-height:1;
+    box-shadow:0 6px 14px rgba(247,147,26,.28), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .hd h1{margin:0; font-size:17px; font-weight:800; letter-spacing:-.5px; color:var(--ink); white-space:nowrap}
+  .hd .sub{margin-top:1px; font-size:10.5px; color:var(--muted); font-family:var(--mono)}
+  .live{
+    display:flex; align-items:center; gap:5px; flex:none; font-family:var(--mono);
+    font-size:10.5px; font-weight:700; letter-spacing:.3px;
+    color:var(--up); background:#e9f6ef; border:1px solid #bfe3d2; padding:5px 9px; border-radius:999px;
+  }
+  .live i{width:6px; height:6px; border-radius:50%; background:var(--bar-up); box-shadow:0 0 0 3px rgba(18,185,129,.15); animation:pulse 1.8s infinite}
+  .live.off{color:#8a93a3; border-color:#e2ddd1; background:#f3efe6}
+  .live.off i{background:#a9b0bc; box-shadow:none; animation:none}
+  @keyframes pulse{50%{opacity:.3}}
+
+  /* 차트 카드 (다크 유지) */
+  .hero{
+    background:linear-gradient(160deg,#16213a 0%,#0f172a 55%,#0c1424 100%);
+    border:1px solid #1e2b45; border-radius:18px; padding:13px 13px 11px;
+    box-shadow:0 12px 26px rgba(15,23,42,.22);
+  }
+  .hero-top{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:9px}
+  .seg{display:flex; gap:5px; min-width:0}
+  .seg button{
+    padding:6px 11px; border-radius:9px; cursor:pointer; font-size:11px; font-weight:800; letter-spacing:-.2px;
+    background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.13); color:#9fb0c8; white-space:nowrap;
+  }
+  .seg button.on{background:rgba(247,147,26,.16); border-color:rgba(247,147,26,.75); color:#f9ad55}
+  .hero-top .tfnote{font-family:var(--mono); font-size:9px; color:#5f718e; white-space:nowrap}
+  .price-row{display:flex; align-items:baseline; gap:9px; flex-wrap:wrap}
+  .price{font-family:var(--mono); font-size:29px; font-weight:700; letter-spacing:-1.4px; color:#fff; line-height:1.1}
+  .price .u{font-size:15px; color:#8fa1bb; margin-right:1px; font-weight:500}
+  .chg{font-family:var(--mono); font-size:11.5px; font-weight:700; padding:3px 7px; border-radius:7px}
+  .chg.up{color:#4ade80; background:rgba(18,185,129,.14); border:1px solid rgba(18,185,129,.34)}
+  .chg.dn{color:#fca5a5; background:rgba(239,68,68,.14); border:1px solid rgba(239,68,68,.34)}
+  .hero-sub{margin-top:2px; font-family:var(--mono); font-size:9.5px; color:#67799a}
+  .ma-badges{display:flex; gap:6px; margin:9px 0 8px; flex-wrap:wrap}
+  .ma-b{display:flex; align-items:center; gap:5px; background:rgba(255,255,255,.055); border:1px solid rgba(255,255,255,.11);
+        border-radius:8px; padding:4px 7px; font-family:var(--mono); font-size:9.5px; color:#c3d0e2; white-space:nowrap}
+  .ma-b i{width:7px; height:7px; border-radius:50%; flex:none}
+  .ma-b b{color:#fff; font-weight:700}
+  .ma-b.m100 i{background:var(--ma100); box-shadow:0 0 6px rgba(255,255,255,.6)}
+  .ma-b.m200 i{background:var(--ma200); box-shadow:0 0 6px rgba(59,130,246,.7)}
+  .ma-b.m300 i{background:var(--ma300); box-shadow:0 0 6px rgba(239,68,68,.7)}
+  .tv-wrap{position:relative; background:#0b1220; border:1px solid #1b2740; border-radius:12px; overflow:hidden}
+  #tvChart{height:280px; width:100%}
+  .tv-fallback{
+    position:absolute; inset:0; display:grid; place-items:center; gap:8px; text-align:center; padding:16px;
+    background:rgba(11,18,32,.94); color:#93a4bb; font-size:11px; line-height:1.6;
+  }
+  .tv-fallback[hidden]{display:none}
+  .tv-fallback b{color:#e2e8f0; display:block; font-size:12px; margin-bottom:3px}
+  .tv-fallback button{
+    margin-top:8px; padding:6px 12px; border-radius:8px; cursor:pointer; font-size:11px; font-weight:700;
+    background:rgba(247,147,26,.16); border:1px solid rgba(247,147,26,.6); color:#f8ab50;
+  }
+  .tv-note{margin-top:7px; font-size:9.5px; color:#5f718e; line-height:1.5}
+
+  /* 카드 공통 */
+  .card{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:13px 13px 12px; margin-top:11px;
+        box-shadow:0 1px 2px rgba(15,23,42,.03), 0 6px 16px rgba(15,23,42,.035)}
+  .card-hd{display:flex; align-items:center; gap:7px; margin-bottom:9px}
+  .card-hd .ic{width:24px; height:24px; flex:none; border-radius:8px; background:var(--card2); border:1px solid var(--line);
+               display:grid; place-items:center; font-size:12.5px}
+  .card-hd h2{margin:0; font-size:12.5px; font-weight:800; color:var(--ink); letter-spacing:-.3px; flex:1; min-width:0}
+  .badge{font-family:var(--mono); font-size:9px; color:var(--sub); background:var(--card2); border:1px solid var(--line);
+         padding:3px 6px; border-radius:6px; white-space:nowrap; flex:none}
+  .badge.warn{color:#b45309; background:#fdf3e3; border-color:#f0dfbf}
+
+  /* 카테고리 칩 */
+  .chips{display:flex; gap:6px; overflow-x:auto; padding:11px 0 1px; margin:0 -14px; padding-left:14px; padding-right:14px;
+         scrollbar-width:none; -webkit-overflow-scrolling:touch}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:none; padding:7px 11px; border-radius:999px; cursor:pointer; white-space:nowrap;
+    background:var(--card); border:1px solid var(--line); color:var(--sub); font-size:11px; font-weight:700;
+    box-shadow:0 1px 2px rgba(15,23,42,.03);
+  }
+  .chip:active{background:#f8f4ea}
+
+  /* 롱숏 */
+  .gauge{height:9px; border-radius:99px; background:#ece7db; display:flex; overflow:hidden}
+  .gauge i{display:block; height:100%}
+  .g-long{background:linear-gradient(90deg,#0d9d6c,#3ddc97)}
+  .g-short{background:linear-gradient(90deg,#f87171,#dc2626); flex:1}
+  .g-labels{display:flex; justify-content:space-between; align-items:baseline; margin-top:7px; font-family:var(--mono); font-size:11.5px; font-weight:700}
+  .g-labels em{font-style:normal; font-weight:600; font-size:10px; color:var(--muted); margin-left:3px}
+  .up{color:var(--up)} .dn{color:var(--down)}
+  .ls-detail{margin:8px 0 0; font-size:11.5px; color:#4c596f; line-height:1.5}
+  .ls-detail b{color:var(--ink)}
+  .ls-detail .hot{color:#c2410c; font-weight:700}
+  .more{margin-top:9px; width:100%; padding:8px 0; border-radius:9px; cursor:pointer;
+        background:var(--card2); border:1px solid var(--line); color:var(--sub); font-size:11px; font-weight:700}
+  .more span{display:inline-block; transition:transform .2s; font-size:9px; margin-left:2px}
+  .more[aria-expanded="true"] span{transform:rotate(180deg)}
+  .ex-list{margin-top:8px; border-top:1px solid var(--line); padding-top:2px}
+  .ex-row{display:flex; align-items:center; gap:7px; padding:6px 0; border-bottom:1px solid #f0ece2; font-size:11px}
+  .ex-row:last-child{border-bottom:0}
+  .ex-row .nm{width:62px; flex:none; color:var(--ink); font-weight:700; letter-spacing:-.3px}
+  .ex-row .kv{font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap}
+  .ex-row .kv b{color:var(--ink)}
+  .ex-row .kv b.up{color:var(--up)} .ex-row .kv b.dn{color:var(--down)}
+  .ex-row .kvv{margin-left:auto; font-family:var(--mono); font-size:9.5px; color:#a9b2c0; white-space:nowrap}
+
+  /* 지표 */
+  .kv3{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:10px}
+  .kv3 > div{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:7px 8px; min-width:0}
+  .kv3 .k{font-size:9px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kv3 .v{font-family:var(--mono); font-size:13px; font-weight:700; color:var(--ink); margin-top:1px; white-space:nowrap}
+  .kv3 .v.up{color:var(--up)} .kv3 .v.dn{color:var(--down)}
+  .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
+  .stat{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:9px 10px; min-width:0}
+  .stat .lbl{font-size:9.5px; color:var(--sub); font-weight:700; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .stat .val{font-family:var(--mono); font-size:16px; font-weight:700; letter-spacing:-.5px; color:var(--ink); white-space:nowrap}
+  .stat .val.up{color:var(--up)} .stat .val.dn{color:var(--down)} .stat .val.amb{color:#b45309}
+  .stat .sub2{margin-top:2px; font-size:9px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+
+  /* 리스트 */
+  .row{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #f0ece2}
+  .row:last-child{border-bottom:0; padding-bottom:0}
+  .row .rk{width:14px; flex:none; font-family:var(--mono); font-size:9px; color:#a9b2c0}
+  .row .sym{font-family:var(--mono); font-size:12.5px; font-weight:700; color:var(--ink); white-space:nowrap}
+  .row .pr{font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap}
+  .row .pct{margin-left:auto; font-family:var(--mono); font-size:12.5px; font-weight:700; white-space:nowrap}
+  .row .vol{font-family:var(--mono); font-size:9.5px; color:#a9b2c0; width:58px; text-align:right; white-space:nowrap}
+  .tag{font-size:9px; color:#b45309; background:#fdf3e3; border:1px solid #f0dfbf; border-radius:5px; padding:1px 5px; white-space:nowrap}
+  .tag.bad{color:#b91c1c; background:#fdecec; border-color:#f5c9c9}
+  .li{display:flex; gap:7px; font-size:11.5px; color:#455266; line-height:1.55; padding:4px 0}
+  .li .b{flex:none; color:var(--btc); font-family:var(--mono); font-size:10px; font-weight:700; width:40px; padding-top:2px}
+  .li b{color:var(--ink)}
+
+  /* 거래소 바 */
+  .ex{padding:11px 0; border-bottom:1px solid #f0ece2}
+  .ex:first-of-type{padding-top:2px}
+  .ex:last-child{border-bottom:0; padding-bottom:0}
+  .ex-hd{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
+  .ex-hd b{font-size:12px; color:var(--ink)}
+  .ex-flag{font-size:8.5px; color:var(--sub); background:var(--card2); border:1px solid var(--line); border-radius:5px; padding:1px 5px; white-space:nowrap}
+  .ex-flag.hot{color:#b91c1c; background:#fdecec; border-color:#f5c9c9}
+  .ex-taker{margin-left:auto; font-family:var(--mono); font-size:9px; color:#a9b2c0; white-space:nowrap}
+  .bl{display:flex; align-items:center; gap:7px; margin-top:5px}
+  .bl-k{width:22px; flex:none; font-size:9px; font-weight:700; color:var(--sub)}
+  .bl-bar{flex:1; height:7px; border-radius:99px; background:#ece7db; display:flex; overflow:hidden; min-width:0}
+  .bl-bar i{display:block; height:100%}
+  .bl-l{background:linear-gradient(90deg,#0d9d6c,#3ddc97)}
+  .bl-r{background:linear-gradient(90deg,#f87171,#dc2626); flex:1}
+  .bl-v{width:84px; flex:none; text-align:right; font-family:var(--mono); font-size:9.5px; color:var(--muted); white-space:nowrap}
+  .bl-v b{font-size:10.5px}
+  .bl-v em{font-style:normal; color:#a9b2c0; font-size:8.5px; margin-left:2px}
+
+  .wsi{display:flex; align-items:center; gap:10px; margin:4px 0 10px}
+  .wsi .num{font-family:var(--mono); font-size:25px; font-weight:700; color:#b45309; line-height:1}
+  .wsi .meter{flex:1; height:8px; border-radius:99px; position:relative; background:linear-gradient(90deg,#ef4444,#f59e0b 45%,#10b981)}
+  .wsi .meter .pin{position:absolute; top:50%; width:3px; height:15px; background:#0f172a; border-radius:2px; transform:translate(-50%,-50%); box-shadow:0 0 0 2px #fff}
+  .wsi .tag2{font-size:10px; font-family:var(--mono); color:var(--sub)}
+  .liq{display:flex; align-items:center; gap:8px; padding:6px 0; font-size:11px; border-bottom:1px dashed #eee8db}
+  .liq:last-child{border-bottom:0}
+  .liq .p{font-family:var(--mono); font-size:12px; font-weight:700; width:72px; flex:none}
+  .liq .l{color:#4c596f; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .liq .g{font-family:var(--mono); font-size:9.5px; color:#a9b2c0; white-space:nowrap}
+
+  /* 미장 */
+  .idx{display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #f0ece2; font-size:11.5px}
+  .idx:last-child{border-bottom:0}
+  .idx .n{flex:1; color:var(--ink); font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .idx .v{font-family:var(--mono); font-size:12px; color:var(--ink)}
+  .idx .c{font-family:var(--mono); font-size:10.5px; width:52px; text-align:right}
+  .idx .w{font-family:var(--mono); font-size:9.5px; color:#a9b2c0; width:56px; text-align:right}
+
+  .tip{margin-top:11px; padding:11px 12px; border-radius:14px; background:#fdf7ec; border:1px solid #f0e2c8;
+       font-size:11.5px; color:#5b4a2e; line-height:1.55}
+  .tip b{color:#8a5a12}
+
+  .news{padding:9px 0; border-bottom:1px solid #f0ece2}
+  .news:last-child{border-bottom:0; padding-bottom:0}
+  .news .nt{display:flex; align-items:center; gap:6px; margin-bottom:3px}
+  .news .nt .t2{font-size:9px; font-weight:800; color:#b45309; background:#fdf3e3; border:1px solid #f0dfbf; border-radius:5px; padding:1px 5px}
+  .news .nt .w2{font-family:var(--mono); font-size:8.5px; color:#a9b2c0}
+  .news .ttl{font-size:12px; font-weight:700; color:var(--ink); line-height:1.4; letter-spacing:-.2px}
+  .news .dsc{font-size:10.5px; color:var(--sub); line-height:1.5; margin-top:2px}
+  .gl{margin-top:8px; padding-top:8px; border-top:1px solid #f0ece2}
+  .gl:first-of-type{margin-top:0; padding-top:0; border-top:0}
+  .gl .t{font-size:11.5px; font-weight:800; color:var(--ink)}
+  .gl .t::before{content:'· '; color:var(--btc)}
+  .gl .d{font-size:11px; color:var(--sub); line-height:1.5; margin-top:1px}
+
+  .foot{margin:13px 2px 0; font-size:9.5px; color:#a9b2c0; line-height:1.6}
+
+  /* 하단 탭 */
+  .nav{
+    position:fixed; left:10px; right:10px; bottom:calc(8px + env(safe-area-inset-bottom)); z-index:30;
+    display:flex; padding:7px 4px; border-radius:18px; max-width:620px; margin:0 auto;
+    background:rgba(255,253,249,.97); border:1px solid var(--line2);
+    -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);
+    box-shadow:0 10px 26px rgba(15,23,42,.12), inset 0 1px 0 #fff;
+  }
+  .nav button{flex:1; display:flex; flex-direction:column; align-items:center; gap:3px; padding:3px 0;
+              background:none; border:0; cursor:pointer; color:#94a0af; font-size:9.5px; font-weight:800; letter-spacing:-.3px}
+  .nav button .ic{font-size:16px; line-height:1; filter:grayscale(.5); opacity:.75}
+  .nav button.on{color:#c2660a}
+  .nav button.on .ic{filter:none; opacity:1}
+  @media (min-width:640px){
+    .nav{left:50%; transform:translateX(-50%); width:600px}
+    #tvChart{height:340px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="hd">
+    <div class="brand">
+      <div class="logo">₿</div>
+      <div>
+        <h1>비트코인 브리핑</h1>
+        <div class="sub"><span id="asof">12.14 (월) 07:05 KST</span> · <span id="clock">실시간</span></div>
+      </div>
+    </div>
+    <div class="live" id="livePill"><i></i>LIVE</div>
+  </header>
+
+  <main>
+    <!-- ═══ 1페이지: 요약 ═══ -->
+    <section class="page" id="p-summary">
+      <section class="hero">
+        <div class="hero-top">
+          <div class="seg" id="coinSeg">
+            <button data-sym="btc" class="on">BTC</button>
+            <button data-sym="eth">ETH</button>
+            <button data-sym="ndx">나스닥</button>
+          </div>
+          <div class="tfnote">트레이딩뷰 · 1일봉</div>
+        </div>
+        <div class="price-row">
+          <div class="price" id="price"><span class="u">$</span>47,853</div>
+          <div class="chg dn" id="chg">-0.33%</div>
+        </div>
+        <div class="hero-sub" id="heroSub">BTC / USDT · 바이낸스</div>
+        <div class="ma-badges" id="maBadges"></div>
+        <div class="tv-wrap">
+          <div id="tvChart"></div>
+          <div class="tv-fallback" id="tvFallback" hidden>
+            <div>
+              <b>트레이딩뷰 차트를 불러오지 못했어요</b>
+              네트워크나 광고 차단 앱이 위젯을 막았을 수 있어요.<br>아래 버튼으로 다시 시도해 주세요.
+              <br><button id="tvRetry">다시 불러오기</button>
+            </div>
+          </div>
+        </div>
+        <div class="tv-note">차트는 트레이딩뷰 위젯입니다. 손가락으로 확대·이동, 아래 툴바에서 분·시간·일봉 전환도 됩니다.</div>
+      </section>
+
+      <div class="chips" id="chips">
+        <button class="chip" data-go="s-ls">📊 롱·숏</button>
+        <button class="chip" data-go="s-fear">😱 공포지수</button>
+        <button class="chip" data-go="s-trend">🧭 시장동향</button>
+        <button class="chip" data-go="s-us">🗽 미장·나스닥</button>
+        <button class="chip" data-go="s-alts">🚀 급등알트</button>
+        <button class="chip" data-go="s-vol">💰 $100M↑</button>
+        <button class="chip" data-go="s-one">☕ 한줄요약</button>
+        <button class="chip" data-go="s-news">📰 뉴스</button>
+      </div>
+
+      <section class="card" id="s-ls">
+        <div class="card-hd">
+          <span class="ic">📊</span><h2>5대 거래소 롱·숏 비율</h2>
+          <span class="badge" id="lsBadge">4시간 체결</span>
+        </div>
+        <div class="gauge"><i class="g-long" id="lsGaugeLong" style="width:48.3%"></i><i class="g-short"></i></div>
+        <div class="g-labels">
+          <span class="up" id="lsLong">롱 48.3% <em>$8.51억</em></span>
+          <span class="dn" id="lsShort"><em>$9.10억</em> 숏 51.7%</span>
+        </div>
+        <p class="ls-detail" id="lsHeadline"></p>
+        <button class="more" id="btnLsMore" aria-expanded="false">거래소별 자세히 <span>▾</span></button>
+        <div class="ex-list" id="exList" hidden></div>
+      </section>
+
+      <section class="card" id="s-fear">
+        <div class="card-hd">
+          <span class="ic">😱</span><h2>공포지수 &amp; 프리미엄</h2>
+          <span class="badge" id="fearBadge">실시간</span>
+        </div>
+        <div class="grid3">
+          <div class="stat">
+            <div class="lbl">공포·탐욕</div>
+            <div class="val amb" id="fngVal">6/100</div>
+            <div class="sub2" id="fngLbl">극단적 공포</div>
+          </div>
+          <div class="stat">
+            <div class="lbl">코인베이스</div>
+            <div class="val dn" id="cbPrem">-0.07%</div>
+            <div class="sub2">미국 현물 온도</div>
+          </div>
+          <div class="stat">
+            <div class="lbl">김치 프리미엄</div>
+            <div class="val" id="kimchiVal">+1.87%</div>
+            <div class="sub2" id="kimchiSub">업비트 기준</div>
+          </div>
+        </div>
+        <p class="ls-detail" id="premiumNote"></p>
+      </section>
+
+      <section class="card" id="s-trend">
+        <div class="card-hd">
+          <span class="ic">🧭</span><h2>시장 동향</h2>
+          <span class="badge" id="trendBadge">07:05 기준</span>
+        </div>
+        <div id="trendBody"></div>
+      </section>
+
+      <section class="card" id="s-us">
+        <div class="card-hd">
+          <span class="ic">🗽</span><h2>미국 나스닥 &amp; 미장</h2>
+          <span class="badge" id="usBadge">금 12/11 마감</span>
+        </div>
+        <div id="usIndices"></div>
+        <div class="kv3" style="grid-template-columns:1fr 1fr 1fr">
+          <div><div class="k">SOX 반도체</div><div class="v up" id="soxVal">+4.24%</div></div>
+          <div><div class="k">1월 인상 확률</div><div class="v amb" id="hikeVal">82.7%</div></div>
+          <div><div class="k">VIX</div><div class="v" id="vixVal">23.25</div></div>
+        </div>
+        <p class="ls-detail" id="usFact"></p>
+        <div id="usPoints"></div>
+      </section>
+
+      <section class="card" id="s-alts">
+        <div class="card-hd">
+          <span class="ic">🚀</span><h2>24시간 급등 알트 TOP 5</h2>
+          <span class="badge" id="altsBadge">실시간</span>
+        </div>
+        <div id="altLive"><div class="row"><span class="pr">불러오는 중…</span></div></div>
+        <div style="margin-top:9px; border-top:1px dashed var(--line); padding-top:9px" id="altWatch"></div>
+      </section>
+
+      <section class="card" id="s-vol">
+        <div class="card-hd">
+          <span class="ic">💰</span><h2>거래대금 $100M 이상</h2>
+          <span class="badge" id="volBadge">실시간</span>
+        </div>
+        <div id="volList"><div class="row"><span class="pr">불러오는 중…</span></div></div>
+        <div class="foot" style="margin-top:8px">바이낸스 USDT 페어 · 24시간 거래대금 $1억 이상, 거래대금 순(스테이블코인 제외).</div>
+      </section>
+
+      <div class="tip" id="s-one"></div>
+
+      <section class="card" id="s-news">
+        <div class="card-hd">
+          <span class="ic">📰</span><h2>주요 뉴스</h2>
+          <span class="badge">브리핑</span>
+        </div>
+        <div id="newsList"></div>
+      </section>
+
+      <div class="foot" id="rptFoot2"></div>
+    </section>
+
+    <!-- ═══ 2페이지: 롱·숏 ═══ -->
+    <section class="page" id="p-ls" hidden>
+      <section class="card" id="lsTotal"></section>
+      <section class="card" id="lsExchanges"></section>
+      <section class="card" id="lsHl"></section>
+      <section class="card" id="lsPremium"></section>
+      <div class="tip" id="lsLine"></div>
+      <div class="foot">롱·숏 비율은 CoinGlass 4시간 체결 금액 기준, 2026-12-14 07:02~07:03 KST 실측값입니다.</div>
+    </section>
+
+    <!-- ═══ 3페이지: 알트 ═══ -->
+    <section class="page" id="p-alt" hidden>
+      <section class="card" id="altLiveBig"></section>
+      <section class="card" id="volBig"></section>
+      <div id="altWatchers"></div>
+      <div class="foot">급등 알트는 바이낸스 USDT 페어·24h 거래대금 $5M 이상, 거래대금 목록은 $100M 이상만 골라 잡코인 노이즈를 뺀 목록입니다.</div>
+    </section>
+
+    <!-- ═══ 4페이지: 리포트 ═══ -->
+    <section class="page" id="p-report" hidden>
+      <section class="card" id="rpSummary"></section>
+      <section class="card" id="rpUs"></section>
+      <section class="card" id="rpPoints"></section>
+      <section class="card" id="rpGlossary"></section>
+      <section class="card" id="rpNews"></section>
+      <div class="foot" id="rpFoot"></div>
+    </section>
+  </main>
+
+  <nav class="nav" id="nav">
+    <button data-tab="summary" class="on"><span class="ic">🏠</span>요약</button>
+    <button data-tab="ls"><span class="ic">📊</span>롱·숏</button>
+    <button data-tab="alt"><span class="ic">🔥</span>알트</button>
+    <button data-tab="report"><span class="ic">📰</span>리포트</button>
+  </nav>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ═════════ 설정 ═════════ */
+var SYMS = {
+  btc:{key:'btc', label:'BTC', tv:'BINANCE:BTCUSDT', pair:'BTCUSDT', title:'BTC / USDT · 바이낸스', unit:'$', dec:0},
+  eth:{key:'eth', label:'ETH', tv:'BINANCE:ETHUSDT', pair:'ETHUSDT', title:'ETH / USDT · 바이낸스', unit:'$', dec:2},
+  ndx:{key:'ndx', label:'나스닥', tv:'NASDAQ:QQQ', pair:null, title:'나스닥 종합지수 · 금 12/11 마감 · 차트는 QQQ ETF', unit:'', dec:2}
+};
+var REST_HOSTS = ['https://data-api.binance.vision','https://api.binance.com'];
+var MA = [
+  {key:'m100', color:'#ffffff', label:'100'},
+  {key:'m200', color:'#3b82f6', label:'200'},
+  {key:'m300', color:'#ef4444', label:'300'}
+];
+
+var S = {
+  sym:'btc',
+  brief:null,
+  tick:{btc:null, eth:null},
+  ma:null,
+  fng:null,
+  premium:null,
+  alts:[],
+  vol100:[]
+};
+
+var $ = function(s){ return document.querySelector(s); };
+var $$ = function(s){ return Array.prototype.slice.call(document.querySelectorAll(s)); };
+
+/* ═════════ 포맷 ═════════ */
+function nfmt(v, dec){
+  if(v === null || v === undefined || !isFinite(v)) return '—';
+  dec = dec === undefined ? 0 : dec;
+  return Number(v).toLocaleString('en-US', {minimumFractionDigits:dec, maximumFractionDigits:dec});
+}
+function pfmt(v){
+  if(v === null || v === undefined || !isFinite(v)) return '—';
+  if(Math.abs(v) >= 1000) return nfmt(v, 0);
+  if(Math.abs(v) >= 1) return nfmt(v, 2);
+  return nfmt(v, 4);
+}
+function sgn(v, dec){
+  if(v === null || v === undefined || !isFinite(v)) return '—';
+  return (v > 0 ? '+' : '') + v.toFixed(dec === undefined ? 2 : dec) + '%';
+}
+function cls(v){ return v > 0 ? 'up' : (v < 0 ? 'dn' : ''); }
+function eokUsd(v){
+  if(v === null || v === undefined || !isFinite(v)) return '—';
+  if(Math.abs(v) >= 1e8) return '$' + (v/1e8).toFixed(2) + '억';
+  return '$' + Math.round(v/1e4).toLocaleString('en-US') + '만';
+}
+function volFmt(v){
+  if(!v) return '—';
+  if(v >= 1e9) return '$' + (v/1e9).toFixed(2) + 'B';
+  if(v >= 1e6) return '$' + Math.round(v/1e6) + 'M';
+  return '$' + Math.round(v/1e3) + 'K';
+}
+function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function(c){
+  return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
+}); }
+
+/* ═════════ 네트워크 ═════════ */
+function getJSON(url, timeout){
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var t = setTimeout(function(){ if(ctl) ctl.abort(); }, timeout || 9000);
+  return fetch(url, {cache:'no-store', signal: ctl ? ctl.signal : undefined})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(j){ clearTimeout(t); return j; })
+    .catch(function(e){ clearTimeout(t); throw e; });
+}
+function binance(path){
+  var i = 0;
+  function tryHost(){
+    if(i >= REST_HOSTS.length) return Promise.reject(new Error('binance unreachable'));
+    var host = REST_HOSTS[i++];
+    return getJSON(host + path).catch(function(){ return tryHost(); });
+  }
+  return tryHost();
+}
+
+/* ═════════ 트레이딩뷰 위젯 ═════════ */
+var tvWidget = null;
+function showTvFallback(on){
+  var f = $('#tvFallback');
+  if(f) f.hidden = !on;
+}
+function mountChart(){
+  var s = SYMS[S.sym];
+  var host = $('#tvChart');
+  if(!host) return;
+  if(tvWidget && typeof tvWidget.remove === 'function'){ try{ tvWidget.remove(); }catch(e){} }
+  tvWidget = null;
+  host.innerHTML = '';
+  showTvFallback(false);
+
+  if(!window.TradingView || !window.TradingView.widget){
+    showTvFallback(true);
+    return;
+  }
+  var cfg = {
+    container_id: 'tvChart',
+    autosize: true,
+    symbol: s.tv,
+    interval: 'D',
+    timezone: 'Asia/Seoul',
+    theme: 'dark',
+    style: '1',
+    locale: 'kr',
+    toolbar_bg: '#0f172a',
+    enable_publishing: false,
+    withdateranges: false,
+    hide_side_toolbar: true,
+    allow_symbol_change: false,
+    save_image: false,
+    details: false,
+    hotlist: false,
+    calendar: false
+  };
+  if(s.pair){
+    /* 100·200·300 단순이동평균 (기간은 인스턴스별 지정) */
+    cfg.studies = [
+      {id:'MASimple@tv-basicstudies', inputs:{length:100}},
+      {id:'MASimple@tv-basicstudies', inputs:{length:200}},
+      {id:'MASimple@tv-basicstudies', inputs:{length:300}}
+    ];
+    cfg.studies_overrides = {'moving average.ma.linewidth':2};
+  }
+  try{
+    tvWidget = new TradingView.widget(cfg);
+  }catch(e){
+    showTvFallback(true);
+    return;
+  }
+  watchChart();
+}
+
+/* 위젯 iframe이 뜨는지 20초까지 지켜보고, 그래도 없으면 안내를 띄운다 */
+var chartWatch = null;
+function watchChart(){
+  if(chartWatch) clearInterval(chartWatch);
+  var tries = 0;
+  chartWatch = setInterval(function(){
+    var box = $('#tvChart');
+    if(box && box.querySelector('iframe')){ showTvFallback(false); clearInterval(chartWatch); return; }
+    if(++tries > 20){ showTvFallback(true); clearInterval(chartWatch); }
+  }, 1000);
+}
+
+function ensureTvScript(cb){
+  if(window.TradingView && window.TradingView.widget) return cb();
+  var s = document.createElement('script');
+  s.src = 'https://s3.tradingview.com/tv.js';
+  s.onload = cb;
+  s.onerror = function(){ showTvFallback(true); };
+  document.head.appendChild(s);
+}
+
+function setSymbol(key){
+  if(!SYMS[key] || S.sym === key) return;
+  S.sym = key;
+  $$('#coinSeg button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-sym') === key); });
+  renderHeader();
+  renderMaBadges();
+  mountChart();
+  loadMA();
+}
+
+/* ═════════ 헤더(가격) ═════════ */
+function renderHeader(){
+  var s = SYMS[S.sym];
+  var priceEl = $('#price'), chgEl = $('#chg'), subEl = $('#heroSub');
+  var p = null, c = null, sub = s.title;
+  if(s.pair){
+    var t = S.tick[s.key];
+    if(t){ p = t.price; c = t.change; }
+    else if(S.brief && S.brief.snapshot && s.key === 'btc'){ p = S.brief.snapshot.price; c = S.brief.snapshot.change_pct; }
+  } else if(S.brief && S.brief.us_market){
+    var ndx = (S.brief.us_market.indices || []).filter(function(i){ return i.name.indexOf('나스닥') >= 0; })[0];
+    if(ndx){ p = ndx.value; c = ndx.chg; }
+  }
+  if(p === null || p === undefined){
+    priceEl.innerHTML = '<span class="u">' + (s.unit || '') + '</span>—';
+    chgEl.textContent = '—'; chgEl.className = 'chg';
+  } else {
+    var dec = s.dec || 0;
+    priceEl.innerHTML = '<span class="u">' + (s.unit || '') + '</span>' + nfmt(p, dec);
+    chgEl.textContent = sgn(c, 2);
+    chgEl.className = 'chg ' + (c >= 0 ? 'up' : 'dn');
+  }
+  subEl.textContent = sub;
+}
+
+/* ═════════ 이평선 배지 ═════════ */
+function renderMaBadges(){
+  var box = $('#maBadges');
+  if(!box) return;
+  var s = SYMS[S.sym];
+  if(!s.pair){ box.innerHTML = ''; return; }
+  var ma = S.ma;
+  box.innerHTML = MA.map(function(m){
+    var v = ma ? ma[m.key] : null;
+    return '<span class="ma-b ' + m.key + '"><i></i>' + m.label + '<b>' +
+      (v === null || v === undefined ? '—' : (s.unit || '') + nfmt(v, s.dec || 0)) + '</b></span>';
+  }).join('');
+}
+
+function loadMA(){
+  var s = SYMS[S.sym];
+  if(!s.pair){ S.ma = null; renderMaBadges(); return; }
+  binance('/api/v3/klines?symbol=' + s.pair + '&interval=1d&limit=500').then(function(k){
+    if(!Array.isArray(k) || k.length < 60) return;
+    var closes = k.map(function(x){ return parseFloat(x[4]); });
+    var n = closes.length;
+    function ma(w){
+      if(n < w) return null;
+      var sum = 0;
+      for(var i = n - w; i < n; i++) sum += closes[i];
+      return sum / w;
+    }
+    S.ma = {m100:ma(100), m200:ma(200), m300:ma(300)};
+    renderMaBadges();
+  }).catch(function(){});
+}
+
+function loadTickers(){
+  return Promise.all([
+    binance('/api/v3/ticker/24hr?symbol=BTCUSDT').catch(function(){ return null; }),
+    binance('/api/v3/ticker/24hr?symbol=ETHUSDT').catch(function(){ return null; })
+  ]).then(function(r){
+    if(r[0]) S.tick.btc = {price:parseFloat(r[0].lastPrice), change:parseFloat(r[0].priceChangePercent)};
+    if(r[1]) S.tick.eth = {price:parseFloat(r[1].lastPrice), change:parseFloat(r[1].priceChangePercent)};
+    renderHeader();
+    setConn(!!(r[0] || r[1]));
+  });
+}
+
+/* ═════════ 급등 알트 + 거래대금 100M ═════════ */
+function loadMarket(){
+  return binance('/api/v3/ticker/24hr').then(function(rows){
+    if(!Array.isArray(rows)) return;
+    var STABLE = {USDT:1, USDC:1, FDUSD:1, TUSD:1, DAI:1, BUSD:1, USDP:1, EUR:1, AEUR:1, USD1:1};
+    var usdt = rows.filter(function(r){
+      return r.symbol.slice(-4) === 'USDT' && !STABLE[r.symbol.slice(0, -4)];
+    });
+    var gain = usdt.filter(function(r){ return parseFloat(r.quoteVolume) >= 5e6; })
+                  .sort(function(a,b){ return parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent); })
+                  .slice(0,10)
+                  .map(function(r){
+                    return {symbol:r.symbol.slice(0,-4), price:parseFloat(r.lastPrice),
+                            change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
+                  });
+    var vol = usdt.filter(function(r){ return parseFloat(r.quoteVolume) >= 1e8; })
+                  .sort(function(a,b){ return parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume); })
+                  .slice(0,16)
+                  .map(function(r){
+                    return {symbol:r.symbol.slice(0,-4), price:parseFloat(r.lastPrice),
+                            change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
+                  });
+    S.alts = gain; S.vol100 = vol;
+    renderAlts(); renderVol();
+    setConn(true);
+  }).catch(function(){ setConn(false); });
+}
+
+function rowHtml(a, i, showVol){
+  return '<div class="row">' +
+    '<span class="rk">' + (i + 1) + '</span>' +
+    '<span class="sym">' + esc(a.symbol) + '</span>' +
+    '<span class="pr">$' + pfmt(a.price) + '</span>' +
+    '<span class="pct ' + cls(a.change) + '">' + sgn(a.change, 1) + '</span>' +
+    (showVol ? '<span class="vol">' + volFmt(a.vol) + '</span>' : '') +
+  '</div>';
+}
+function renderAlts(){
+  var top = S.alts.slice(0,5);
+  if($('#altLive')) $('#altLive').innerHTML = top.length ? top.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">잠시 후 다시 시도합니다</span></div>';
+  if($('#altLiveBig')){
+    $('#altLiveBig').innerHTML = '<div class="card-hd"><span class="ic">🚀</span><h2>24시간 급등 알트 TOP 10</h2><span class="badge">실시간</span></div>' +
+      (S.alts.length ? S.alts.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
+  }
+}
+function renderVol(){
+  var list = S.vol100.slice(0,12);
+  if($('#volList')) $('#volList').innerHTML = list.length ? list.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">잠시 후 다시 시도합니다</span></div>';
+  if($('#volBig')){
+    $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상</h2><span class="badge">24h · 스테이블 제외</span></div>' +
+      (S.vol100.length ? S.vol100.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
+  }
+}
+
+/* ═════════ 공포·탐욕 / 프리미엄 ═════════ */
+function loadFng(){
+  return getJSON('https://api.alternative.me/fng/?limit=1').then(function(j){
+    var it = j && j.data && j.data[0];
+    if(!it) return;
+    var map = {'Extreme Fear':'극단적 공포','Fear':'공포','Neutral':'중립','Greed':'탐욕','Extreme Greed':'극단적 탐욕'};
+    S.fng = {value:+it.value, label: map[it.value_classification] || it.value_classification};
+    renderFng();
+  }).catch(function(){});
+}
+function renderFng(){
+  if(!S.fng) return;
+  var v = S.fng.value;
+  var el = $('#fngVal');
+  if(el){
+    el.textContent = v + '/100';
+    el.className = 'val ' + (v <= 25 ? 'dn' : (v >= 75 ? 'up' : 'amb'));
+  }
+  if($('#fngLbl')) $('#fngLbl').textContent = S.fng.label;
+}
+
+function loadPremium(){
+  var jobs = [
+    getJSON('https://api.upbit.com/v1/ticker?markets=KRW-BTC').catch(function(){ return null; }),
+    getJSON('https://api.coinbase.com/v2/prices/BTC-USD/spot').catch(function(){ return null; }),
+    getJSON('https://open.er-api.com/v6/latest/USD').catch(function(){ return null; })
+  ];
+  return Promise.all(jobs).then(function(r){
+    var upbit = r[0] && r[0][0] ? parseFloat(r[0][0].trade_price) : null;
+    var cb = r[1] && r[1].data ? parseFloat(r[1].data.amount) : null;
+    var fx = r[2] && r[2].rates ? parseFloat(r[2].rates.KRW) : null;
+    var btc = S.tick.btc ? S.tick.btc.price : null;
+    var kimchi = (upbit && fx && btc) ? (upbit / fx / btc - 1) * 100 : null;
+    var cbPrem = (cb && btc) ? (cb / btc - 1) * 100 : null;
+    S.premium = {upbit:upbit, cb:cb, fx:fx, kimchi:kimchi, cbPrem:cbPrem};
+    renderPremium();
+  }).catch(function(){});
+}
+function renderPremium(){
+  var p = S.premium;
+  if(!p) return;
+  if($('#cbPrem') && p.cbPrem !== null && p.cbPrem !== undefined){
+    $('#cbPrem').textContent = sgn(p.cbPrem, 3);
+    $('#cbPrem').className = 'val ' + cls(p.cbPrem);
+  }
+  if($('#kimchiVal') && p.kimchi !== null && p.kimchi !== undefined){
+    $('#kimchiVal').textContent = sgn(p.kimchi, 2);
+    $('#kimchiVal').className = 'val ' + cls(p.kimchi);
+    if($('#kimchiSub')) $('#kimchiSub').textContent = '업비트 ' + nfmt(p.upbit) + '원';
+  }
+  if($('#lsPremium')) $('#lsPremium').innerHTML = premiumCardHtml();
+}
+
+function premiumCardHtml(){
+  var p = S.premium || {};
+  var pr = (S.brief && S.brief.premium) || {};
+  var cb = p.cbPrem !== null && p.cbPrem !== undefined ? p.cbPrem : pr.coinbase_pct;
+  var km = p.kimchi !== null && p.kimchi !== undefined ? p.kimchi : pr.kimchi_pct;
+  var upbit = p.upbit || pr.upbit_btc_krw;
+  return '<div class="card-hd"><span class="ic">🇺🇸</span><h2>미국 현물 · 김치프리미엄</h2><span class="badge">실시간</span></div>' +
+    '<div class="kv3" style="grid-template-columns:1fr 1fr">' +
+      '<div><div class="k">코인베이스 프리미엄</div><div class="v ' + cls(cb) + '">' + sgn(cb, 3) + '</div></div>' +
+      '<div><div class="k">김치 프리미엄</div><div class="v ' + cls(km) + '">' + sgn(km, 2) + '</div></div>' +
+      '<div><div class="k">테더 프리미엄</div><div class="v">' + sgn(pr.tether_pct, 2) + '</div></div>' +
+      '<div><div class="k">업비트 BTC</div><div class="v">' + nfmt(upbit) + '원</div></div>' +
+    '</div>' +
+    '<p class="ls-detail">' + esc(pr.note || '') + '</p>' +
+    '<p class="ls-detail" style="color:#94a0af;font-size:10.5px">펀딩비 ' + esc(pr.funding || '') + '</p>';
+}
+
+/* ═════════ 브리핑 렌더 ═════════ */
+function renderBrief(D){
+  S.brief = D;
+  if(!D) return;
+  if(D.as_of_label && $('#asof')) $('#asof').textContent = D.as_of_label;
+
+  renderHeader();
+  renderLsCard(D);
+  renderPremium();
+  renderTrend(D);
+  renderUs(D);
+  renderAltWatch(D);
+  renderOneLine(D);
+  renderNews(D);
+  renderLsPage(D);
+  renderReport(D);
+  if($('#rptFoot2') && D.source_note) $('#rptFoot2').textContent = D.source_note;
+}
+
+function hotText(t){
+  return esc(t || '').replace(/순숏 \$3\.38억/g, '<span class="hot">순숏 $3.38억</span>')
+                    .replace(/개인 65% 롱/g, '<b>개인 65% 롱</b>');
+}
+
+function renderLsCard(D){
+  var ls = D.long_short;
+  if(!ls) return;
+  $('#lsBadge').textContent = ls.window_label;
+  $('#lsGaugeLong').style.width = ls.long_pct + '%';
+  $('#lsLong').innerHTML = '롱 ' + ls.long_pct.toFixed(1) + '% <em>' + eokUsd(ls.long_usd) + '</em>';
+  $('#lsShort').innerHTML = '<em>' + eokUsd(ls.short_usd) + '</em> 숏 ' + ls.short_pct.toFixed(1) + '%';
+  $('#lsHeadline').innerHTML = hotText(ls.headline);
+
+  $('#exList').innerHTML = (ls.exchanges || []).map(function(e){
+    var wp = whalePct(e);
+    var retail = (e.retail_long_pct !== null && e.retail_long_pct !== undefined) ? e.retail_long_pct.toFixed(0) + '% 롱'
+               : (e.retail_ratio ? e.retail_ratio.toFixed(2) : '—');
+    var whale = (e.whale_long_pct !== null && e.whale_long_pct !== undefined) ? e.whale_long_pct.toFixed(0) + '% 롱'
+               : (e.whale_ratio !== null && e.whale_ratio !== undefined ? e.whale_ratio.toFixed(2) : '—');
+    return '<div class="ex-row">' +
+      '<span class="nm">' + esc(e.name) + '</span>' +
+      '<span class="kv">개인 <b>' + retail + '</b></span>' +
+      '<span class="kv">고래 <b class="' + (wp === null ? '' : (wp >= 50 ? 'up' : 'dn')) + '">' + whale + '</b></span>' +
+      '<span class="kvv">4h ' + esc(e.taker) + '</span>' +
+    '</div>';
+  }).join('');
+
+  var btn = $('#btnLsMore');
+  btn.addEventListener('click', function(){
+    var box = $('#exList');
+    var open = box.hasAttribute('hidden');
+    if(open){ box.removeAttribute('hidden'); } else { box.setAttribute('hidden',''); }
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    btn.innerHTML = (open ? '접기' : '거래소별 자세히') + ' <span>▾</span>';
+  });
+}
+
+function renderTrend(D){
+  var box = $('#trendBody');
+  if(!box || !D.trend) return;
+  box.innerHTML = D.trend.map(function(t){
+    return '<div class="li"><span class="b">' + esc(t.k) + '</span><span>' + esc(t.v) + '</span></div>';
+  }).join('');
+}
+
+function renderUs(D){
+  var um = D.us_market;
+  if(!um) return;
+  if($('#usBadge')) $('#usBadge').textContent = um.label;
+  if($('#soxVal') && um.sox_chg !== undefined){
+    $('#soxVal').textContent = sgn(um.sox_chg, 2);
+    $('#soxVal').className = 'v ' + cls(um.sox_chg);
+  }
+  if($('#hikeVal') && um.rate_hike_odds !== undefined) $('#hikeVal').textContent = um.rate_hike_odds + '%';
+  if($('#vixVal') && um.vix !== undefined) $('#vixVal').textContent = um.vix.toFixed(2);
+
+  var rows = (um.indices || []).map(function(ix){
+    return '<div class="idx">' +
+      '<span class="n">' + esc(ix.name) + '</span>' +
+      '<span class="v">' + nfmt(ix.value, 2) + '</span>' +
+      '<span class="c ' + cls(ix.chg) + '">' + sgn(ix.chg, 2) + '</span>' +
+      '<span class="w">주 ' + sgn(ix.week, 2) + '</span>' +
+    '</div>';
+  }).join('');
+  if($('#usIndices')) $('#usIndices').innerHTML = rows;
+
+  if($('#usFact')) $('#usFact').innerHTML = esc((um.facts || [])[0] || '') + ' ' + esc((um.facts || [])[1] || '');
+  if($('#usPoints') && D.points){
+    $('#usPoints').innerHTML = '<div style="margin-top:8px;border-top:1px dashed var(--line);padding-top:8px">' +
+      D.points.slice(0,3).map(function(p){
+        return '<div class="li"><span class="b">' + esc(p.time) + '</span><span>' + esc(p.text) + '</span></div>';
+      }).join('') + '</div>';
+  }
+}
+
+function renderAltWatch(D){
+  var box = $('#altWatch');
+  if(!box || !D.alts_watch) return;
+  box.innerHTML = D.alts_watch.slice(0,2).map(function(a){
+    var bad = a.badge === 'danger';
+    return '<div class="row" style="align-items:flex-start">' +
+      '<span class="sym" style="width:52px">' + esc(a.symbol) + '</span>' +
+      '<span style="flex:1;min-width:0"><span class="tag' + (bad ? ' bad' : '') + '">' + esc(a.tag) + '</span></span>' +
+      '<span class="pct ' + cls(a.change) + '">' + sgn(a.change, 1) + '</span>' +
+    '</div>';
+  }).join('');
+}
+
+function renderOneLine(D){
+  if($('#s-one') && D.one_line) $('#s-one').innerHTML = '<b>💡 한줄 요약</b> · ' + esc(D.one_line);
+}
+
+function renderNews(D){
+  if(!D.news) return;
+  var html = D.news.map(function(n){
+    return '<div class="news">' +
+      '<div class="nt"><span class="t2">' + esc(n.tag) + '</span><span class="w2">' + esc(n.when) + '</span></div>' +
+      '<div class="ttl">' + esc(n.title) + '</div>' +
+      '<div class="dsc">' + esc(n.desc) + '</div>' +
+    '</div>';
+  }).join('');
+  if($('#newsList')) $('#newsList').innerHTML = html;
+  if($('#rpNews')) $('#rpNews').innerHTML =
+    '<div class="card-hd"><span class="ic">📰</span><h2>주요 뉴스</h2><span class="badge">브리핑</span></div>' + html;
+}
+
+/* ── 2페이지 ── */
+function whalePct(e){
+  if(e.whale_long_pct !== null && e.whale_long_pct !== undefined) return e.whale_long_pct;
+  if(e.whale_ratio !== null && e.whale_ratio !== undefined) return e.whale_ratio / (1 + e.whale_ratio) * 100;
+  return null;
+}
+function retailPct(e){
+  if(e.retail_long_pct !== null && e.retail_long_pct !== undefined) return e.retail_long_pct;
+  if(e.retail_ratio !== null && e.retail_ratio !== undefined) return e.retail_ratio / (1 + e.retail_ratio) * 100;
+  return null;
+}
+function barLine(label, pct, ratio){
+  if(pct === null) return '<div class="bl"><span class="bl-k">' + label + '</span><span class="bl-bar"><i class="bl-r" style="width:100%;opacity:.12"></i></span><span class="bl-v">자료 없음</span></div>';
+  var p = Math.max(0, Math.min(100, pct));
+  var domLong = p >= 50;
+  var even = Math.abs(p - 50) < 1;
+  var val = even ? '반반' : (domLong ? p.toFixed(0) + '% 롱' : (100 - p).toFixed(0) + '% 숏');
+  var rt = (ratio === null || ratio === undefined) ? '' : '<em>' + ratio.toFixed(2) + '</em>';
+  return '<div class="bl">' +
+    '<span class="bl-k">' + label + '</span>' +
+    '<span class="bl-bar"><i class="bl-l" style="width:' + p.toFixed(1) + '%"></i><i class="bl-r"></i></span>' +
+    '<span class="bl-v"><b class="' + (even ? '' : (domLong ? 'up' : 'dn')) + '">' + val + '</b>' + rt + '</span>' +
+  '</div>';
+}
+
+function renderLsPage(D){
+  var ls = D.long_short;
+  if(ls && $('#lsTotal')){
+    $('#lsTotal').innerHTML =
+      '<div class="card-hd"><span class="ic">🌐</span><h2>5대 거래소 통합 롱·숏</h2><span class="badge">' + esc(ls.window_label) + ' 가중</span></div>' +
+      '<div class="gauge"><i class="g-long" style="width:' + ls.long_pct + '%"></i><i class="g-short"></i></div>' +
+      '<div class="g-labels">' +
+        '<span class="up">롱 ' + ls.long_pct.toFixed(1) + '% <em>' + eokUsd(ls.long_usd) + '</em></span>' +
+        '<span class="dn"><em>' + eokUsd(ls.short_usd) + '</em> 숏 ' + ls.short_pct.toFixed(1) + '%</span>' +
+      '</div>' +
+      '<div class="kv3"><div><div class="k">개인 평균</div><div class="v up">' + ls.retail_avg.toFixed(2) + '</div></div>' +
+        '<div><div class="k">고래 포지션</div><div class="v">' + ls.whale_pos_avg.toFixed(2) + '</div></div>' +
+        '<div><div class="k">고래 계정</div><div class="v">' + ls.whale_acc_avg.toFixed(2) + '</div></div></div>' +
+      '<p class="ls-detail">' + hotText(ls.headline) + '</p>';
+  }
+
+  if(ls && $('#lsExchanges')){
+    var body = ls.exchanges.map(function(e){
+      var rp = retailPct(e), wp = whalePct(e);
+      var hot = (wp !== null && wp < 45) ? ' hot' : '';
+      return '<div class="ex">' +
+        '<div class="ex-hd"><b>' + esc(e.name) + '</b>' +
+          (e.flag ? '<span class="ex-flag' + hot + '">' + esc(e.flag) + '</span>' : '') +
+          '<span class="ex-taker">4h ' + esc(e.taker) + '</span>' +
+        '</div>' +
+        barLine('개인', rp, e.retail_ratio) +
+        barLine('고래', wp, e.whale_ratio) +
+      '</div>';
+    }).join('');
+    $('#lsExchanges').innerHTML =
+      '<div class="card-hd"><span class="ic">🏦</span><h2>거래소별 개인 vs 고래</h2><span class="badge">4h 체결</span></div>' +
+      body +
+      '<div class="foot" style="margin-top:9px">막대는 롱(초록)/숏(빨강) 비율, 옆 숫자는 롱:숏 배율입니다. 1.00이면 반반, 0.33이면 숏이 3배.</div>';
+  }
+
+  var hl = D.hyperliquid;
+  if(hl && $('#lsHl')){
+    $('#lsHl').innerHTML =
+      '<div class="card-hd"><span class="ic">🐋</span><h2>하이퍼리퀴드 온체인 고래</h2><span class="badge">상위 600주소</span></div>' +
+      '<div class="wsi"><span class="num">' + hl.wsi + '</span>' +
+        '<span class="meter"><i class="pin" style="left:' + hl.wsi + '%"></i></span>' +
+        '<span class="tag2">WSI ' + esc(hl.wsi_label) + '</span></div>' +
+      '<div class="gauge"><i class="g-long" style="width:' + (hl.long_usd / hl.total_pos_usd * 100).toFixed(1) + '%"></i><i class="g-short"></i></div>' +
+      '<div class="g-labels">' +
+        '<span class="up">롱 ' + (hl.long_usd / hl.total_pos_usd * 100).toFixed(1) + '% <em>' + eokUsd(hl.long_usd) + '</em></span>' +
+        '<span class="dn"><em>' + eokUsd(hl.short_usd) + '</em> 숏 ' + (hl.short_usd / hl.total_pos_usd * 100).toFixed(1) + '%</span>' +
+      '</div>' +
+      '<div class="kv3" style="grid-template-columns:1fr 1fr">' +
+        '<div><div class="k">순숏 규모</div><div class="v dn">' + eokUsd(hl.net_short_usd) + '</div></div>' +
+        '<div><div class="k">스마트머니 24h</div><div class="v dn">' + eokUsd(hl.smart_money_24h) + '</div></div>' +
+        '<div><div class="k">개인 롱 비중</div><div class="v up">' + hl.retail_long_pct.toFixed(1) + '%</div></div>' +
+        '<div><div class="k">고래 숏 비중</div><div class="v dn">' + hl.whale_short_pct.toFixed(0) + '%</div></div>' +
+      '</div>' +
+      '<p class="ls-detail">고래 순숏 <b class="hot">' + eokUsd(hl.net_short_usd) + '</b> · 미실현 손익 ' + esc(hl.unrealized) +
+        '(롱 ' + esc(hl.unrealized_long) + ' / 숏 ' + esc(hl.unrealized_short) + ')</p>' +
+      '<div style="margin-top:9px">' + (D.liquidation || []).map(function(l){
+        return '<div class="liq"><span class="p ' + (l.side === 'long' ? 'dn' : 'up') + '">$' + nfmt(l.price) + '</span>' +
+          '<span class="l">' + esc(l.label) + ' · ' + eokUsd(l.usd) + '</span>' +
+          '<span class="g">' + (l.gap_pct > 0 ? '+' : '') + l.gap_pct.toFixed(1) + '%</span></div>';
+      }).join('') + '</div>';
+  }
+
+  if($('#lsPremium')) $('#lsPremium').innerHTML = premiumCardHtml();
+  if($('#lsLine') && ls && ls.line) $('#lsLine').innerHTML = '<b>💡 1줄 해석</b> · ' + esc(ls.line);
+}
+
+/* ── 4페이지 ── */
+function renderReport(D){
+  if(D.summary && $('#rpSummary')){
+    $('#rpSummary').innerHTML =
+      '<div class="card-hd"><span class="ic">☕</span><h2>오늘 아침 1분 요약</h2><span class="badge">' + esc(D.as_of_label || '') + '</span></div>' +
+      D.summary.map(function(s){ return '<div class="li"><span class="b">·</span><span>' + esc(s) + '</span></div>'; }).join('');
+  }
+  if($('#rpUs') && D.us_market){
+    var um = D.us_market;
+    $('#rpUs').innerHTML =
+      '<div class="card-hd"><span class="ic">🗽</span><h2>미장 마감</h2><span class="badge">' + esc(um.label) + '</span></div>' +
+      um.indices.map(function(ix){
+        return '<div class="idx"><span class="n">' + esc(ix.name) + '</span><span class="v">' + nfmt(ix.value,2) + '</span>' +
+          '<span class="c ' + cls(ix.chg) + '">' + sgn(ix.chg,2) + '</span>' +
+          '<span class="w">주 ' + sgn(ix.week,2) + '</span></div>';
+      }).join('') +
+      '<div style="margin-top:8px">' + um.facts.map(function(f){
+        return '<div class="li"><span class="b">·</span><span>' + esc(f) + '</span></div>';
+      }).join('') + '</div>';
+  }
+  if(D.points && $('#rpPoints')){
+    $('#rpPoints').innerHTML =
+      '<div class="card-hd"><span class="ic">⏰</span><h2>오늘의 관전 포인트</h2><span class="badge">KST</span></div>' +
+      D.points.map(function(p){ return '<div class="li"><span class="b">' + esc(p.time) + '</span><span>' + esc(p.text) + '</span></div>'; }).join('');
+  }
+  if(D.glossary && $('#rpGlossary')){
+    $('#rpGlossary').innerHTML =
+      '<div class="card-hd"><span class="ic">💡</span><h2>1줄 용어 풀이</h2><span class="badge">쉽게</span></div>' +
+      D.glossary.map(function(g){
+        return '<div class="gl"><div class="t">' + esc(g.term) + '</div><div class="d">' + esc(g.desc) + '</div></div>';
+      }).join('');
+  }
+  if($('#rpFoot') && D.source_note) $('#rpFoot').textContent = D.source_note;
+}
+
+/* ═════════ 상태 표시 ═════════ */
+function setConn(on){
+  var pill = $('#livePill');
+  if(!pill) return;
+  pill.classList.toggle('off', !on);
+  if(pill.lastChild && pill.lastChild.nodeType === 3) pill.lastChild.textContent = on ? 'LIVE' : '연결 끊김';
+}
+function setClock(){
+  var d = new Date(Date.now() + 9*3600*1000);
+  if($('#clock')) $('#clock').textContent = ('0'+d.getUTCHours()).slice(-2) + ':' + ('0'+d.getUTCMinutes()).slice(-2) + ' 갱신';
+}
+
+/* ═════════ 탭/칩 ═════════ */
+function switchTab(tab){
+  $$('.page').forEach(function(p){ p.hidden = (p.id !== 'p-' + tab); });
+  $$('#nav button').forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+  try{ sessionStorage.setItem('btc.pages.tab', tab); }catch(e){}
+  window.scrollTo(0,0);
+}
+
+function boot(){
+  /* 칩 → 섹션 이동 */
+  $$('#chips .chip').forEach(function(c){
+    c.addEventListener('click', function(){
+      var el = document.getElementById(c.getAttribute('data-go'));
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+
+  /* 코인 전환 */
+  $$('#coinSeg button').forEach(function(b){
+    b.addEventListener('click', function(){ setSymbol(b.getAttribute('data-sym')); });
+  });
+
+  /* 탭 */
+  $$('#nav button').forEach(function(b){
+    b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
+  });
+  var saved = null;
+  try{ saved = sessionStorage.getItem('btc.pages.tab'); }catch(e){}
+  if(saved){ switchTab(saved); }
+
+  /* 재시도 */
+  var retry = $('#tvRetry');
+  if(retry) retry.addEventListener('click', function(){ ensureTvScript(function(){ mountChart(); }); });
+
+  /* 데이터 */
+  getJSON('briefing.json').then(renderBrief).catch(function(){
+    /* 파일을 못 읽어도 차트·실시간 시세는 살아 있게 */
+    $('#lsHeadline').textContent = '브리핑 데이터를 불러오지 못했습니다.';
+  });
+
+  mountChart();
+  renderHeader();
+  loadMA();
+  loadTickers().then(function(){ loadPremium(); });
+  loadMarket();
+  loadFng();
+  setClock();
+
+  /* 실시간 갱신 */
+  setInterval(function(){ if(document.hidden) return; loadTickers().then(loadPremium); }, 20000);
+  setInterval(function(){ if(document.hidden) return; loadMarket(); }, 60000);
+  setInterval(function(){ if(document.hidden) return; loadMA(); }, 120000);
+  setInterval(function(){ if(document.hidden) return; loadFng(); }, 300000);
+  setInterval(function(){ if(!document.hidden) setClock(); }, 30000);
+
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden){
+      loadTickers().then(loadPremium);
+      loadMarket();
+      loadMA();
+      setClock();
+    }
+  });
+
+  /* PWA */
+  if('serviceWorker' in navigator && location.protocol === 'https:'){
+    navigator.serviceWorker.register('sw.js').catch(function(){});
+  }
+}
+
+if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+else boot();
+})();
+</script>
+</body>
+</html>
