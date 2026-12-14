@@ -801,10 +801,18 @@ function mountLwcChart(s){
   loadLwcData(s);
 }
 
-function loadLwcData(s){
+function binanceKlines(pair, tf, limit){
+  if(S.marketMode === 'futures'){
+    return getJSON('https://fapi.binance.com/fapi/v1/klines?symbol=' + pair + '&interval=' + tf + '&limit=' + limit, 6000)
+      .catch(function(){ return binance('/api/v3/klines?symbol=' + pair + '&interval=' + tf + '&limit=' + limit); });
+  }
+  return binance('/api/v3/klines?symbol=' + pair + '&interval=' + tf + '&limit=' + limit);
+}
+
+function loadLwcData(s, preserveView){
   if(!s.pair) return;
   var tf = S.chartTf || '1d';
-  binance('/api/v3/klines?symbol=' + s.pair + '&interval=' + tf + '&limit=1000').then(function(k){
+  binanceKlines(s.pair, tf, 1000).then(function(k){
     if(!Array.isArray(k) || k.length < 30 || !lwcCandles) return;
     var candles = [];
     for(var i=0; i<k.length; i++){
@@ -851,7 +859,7 @@ function loadLwcData(s){
       renderMaBadges();
     }
 
-    if(lwcChart && lwcChart.timeScale){
+    if(!preserveView && lwcChart && lwcChart.timeScale){
       var total = candles.length;
       lwcChart.timeScale().setVisibleLogicalRange({
         from: Math.max(0, total - 72),
@@ -991,15 +999,32 @@ function loadMA(){
   }).catch(function(){});
 }
 
+function fetchTicker24(pair){
+  if(S.marketMode === 'futures'){
+    return getJSON('https://fapi.binance.com/fapi/v1/ticker/24hr?symbol=' + pair, 5000)
+      .catch(function(){ return binance('/api/v3/ticker/24hr?symbol=' + pair); });
+  }
+  return binance('/api/v3/ticker/24hr?symbol=' + pair);
+}
+
 function loadTickers(){
   return Promise.all([
-    binance('/api/v3/ticker/24hr?symbol=BTCUSDT').catch(function(){ return null; }),
-    binance('/api/v3/ticker/24hr?symbol=ETHUSDT').catch(function(){ return null; })
+    fetchTicker24('BTCUSDT').catch(function(){ return null; }),
+    fetchTicker24('ETHUSDT').catch(function(){ return null; })
   ]).then(function(r){
     if(r[0]) S.tick.btc = {price:parseFloat(r[0].lastPrice), change:parseFloat(r[0].priceChangePercent)};
     if(r[1]) S.tick.eth = {price:parseFloat(r[1].lastPrice), change:parseFloat(r[1].priceChangePercent)};
     renderHeader();
     setConn(!!(r[0] || r[1]));
+
+    // 차트 현재 봉(마지막 캔들) 가격을 상단 실시간 시세와 동기화
+    var cur = S.tick[S.sym];
+    if(cur && lwcCandles && lwcLastCandle && S.chartMode === 'lwc' && S.sym !== 'qqq'){
+      lwcLastCandle.close = cur.price;
+      if(cur.price > lwcLastCandle.high) lwcLastCandle.high = cur.price;
+      if(cur.price < lwcLastCandle.low) lwcLastCandle.low = cur.price;
+      try{ lwcCandles.update(lwcLastCandle); }catch(e){}
+    }
   });
 }
 
@@ -2081,9 +2106,10 @@ function boot(){
   loadFng();
   setClock();
 
-  /* 실시간 갱신: 시세 4초, 알트/거래대금/주도주 5초 */
+  /* 실시간 갱신: 시세·차트봉 4초, 알트/거래대금/주도주 5초, 캔들 전체 15초 */
   setInterval(function(){ if(document.hidden) return; loadTickers().then(loadPremium); }, 4000);
   setInterval(function(){ if(document.hidden) return; loadMarket(); }, 5000);
+  setInterval(function(){ if(document.hidden) return; if(S.chartMode === 'lwc' && SYMS[S.sym] && SYMS[S.sym].pair) loadLwcData(SYMS[S.sym], true); }, 15000);
   setInterval(function(){ if(document.hidden) return; loadMA(); }, 60000);
   setInterval(function(){ if(document.hidden) return; loadFng(); }, 180000);
   setInterval(function(){ if(!document.hidden) setClock(); }, 1000);
