@@ -627,7 +627,22 @@ function mountLwcChart(s){
     },
     timeScale: {
       borderColor: '#24324a',
-      timeVisible: S.chartTf !== '1d'
+      timeVisible: S.chartTf !== '1d',
+      secondsVisible: false,
+      rightOffset: 4,
+      barSpacing: 5.5,
+      minBarSpacing: 1.2
+    },
+    handleScroll: {
+      mouseWheel: true,
+      pressedMouseMove: true,
+      horzTouchDrag: true,
+      vertTouchDrag: false
+    },
+    handleScale: {
+      axisPressedMouseMove: true,
+      mouseWheel: true,
+      pinch: true
     }
   });
 
@@ -666,7 +681,7 @@ function mountLwcChart(s){
 function loadLwcData(s){
   if(!s.pair) return;
   var tf = S.chartTf || '1d';
-  binance('/api/v3/klines?symbol=' + s.pair + '&interval=' + tf + '&limit=500').then(function(k){
+  binance('/api/v3/klines?symbol=' + s.pair + '&interval=' + tf + '&limit=1000').then(function(k){
     if(!Array.isArray(k) || k.length < 30 || !lwcCandles) return;
     var candles = [];
     for(var i=0; i<k.length; i++){
@@ -713,7 +728,13 @@ function loadLwcData(s){
       renderMaBadges();
     }
 
-    if(lwcChart && lwcChart.timeScale) lwcChart.timeScale().fitContent();
+    if(lwcChart && lwcChart.timeScale){
+      var total = candles.length;
+      lwcChart.timeScale().setVisibleLogicalRange({
+        from: Math.max(0, total - 72),
+        to: total + 3
+      });
+    }
   }).catch(function(e){
     console.warn('lwc load error:', e);
   });
