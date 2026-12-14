@@ -508,10 +508,10 @@
     <!-- ═══ 5페이지: 뉴스 ═══ -->
     <section class="page" id="p-news" hidden>
       <div class="news-chips" id="newsFilterChips">
-        <button data-cat="all" class="on">전체</button>
-        <button data-cat="kr">국내·블록미디어</button>
+        <button data-cat="kr" class="on">국내·블록미디어</button>
         <button data-cat="global">해외·자동번역</button>
         <button data-cat="brief">브리핑 요약</button>
+        <button data-cat="all">전체</button>
       </div>
       <section class="card" id="newsFeedCard">
         <div class="card-hd">
@@ -1587,21 +1587,31 @@ function renderAlts(){
       (S.alts.length ? S.alts.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
   }
 }
-S.volCat = S.volCat || 'all';
+S.volCat = S.volCat || 'major';
 var VOL_MAJORS = {BTC:1, ETH:1, SOL:1, XRP:1, BNB:1, DOGE:1, ADA:1, AVAX:1, SUI:1, TRX:1, LINK:1, TON:1, LTC:1, BCH:1, DOT:1};
+var VOL_STOCKS = {
+  NVDA:1, TSLA:1, AAPL:1, MSFT:1, AMZN:1, GOOGL:1, GOOG:1, META:1, AMD:1, INTC:1, NFLX:1,
+  COIN:1, MSTR:1, PLTR:1, MU:1, AVGO:1, TSM:1, ARM:1, ASML:1, SMCI:1, ORCL:1, CRM:1,
+  SOXL:1, SOXS:1, SOXSB:1, TQQQ:1, SQQQ:1, SPY:1, QQQ:1, IWM:1, DIA:1,
+  SKHYNIX:1, SAMSUNG:1, SNDK:1, BABA:1, NIO:1,
+  XAU:1, XAG:1, XPT:1, XPD:1, WTI:1, BRENT:1, GLD:1, SLV:1, USO:1, PAXG:1
+};
 
 function renderVol(){
   var list = S.vol100.slice(0,12);
   if($('#volList')) $('#volList').innerHTML = list.length ? list.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">잠시 후 다시 시도합니다</span></div>';
   if($('#volBig')){
-    var cat = S.volCat || 'all';
+    var cat = S.volCat || 'major';
     var filtered = (cat === 'all') ? S.vol100 : S.vol100.filter(function(a){
-      return cat === 'major' ? !!VOL_MAJORS[a.symbol] : !VOL_MAJORS[a.symbol];
+      if(cat === 'major') return !!VOL_MAJORS[a.symbol];
+      if(cat === 'stock') return !!VOL_STOCKS[a.symbol];
+      return !VOL_MAJORS[a.symbol] && !VOL_STOCKS[a.symbol];
     });
     var chips = '<div class="news-chips" id="volFilterChips" style="margin-bottom:8px; padding-bottom:2px">' +
-      '<button data-vcat="all"' + (cat === 'all' ? ' class="on"' : '') + '>전체 (' + S.vol100.length + ')</button>' +
       '<button data-vcat="major"' + (cat === 'major' ? ' class="on"' : '') + '>메이저</button>' +
       '<button data-vcat="alt"' + (cat === 'alt' ? ' class="on"' : '') + '>알트</button>' +
+      '<button data-vcat="stock"' + (cat === 'stock' ? ' class="on"' : '') + '>주식·지수</button>' +
+      '<button data-vcat="all"' + (cat === 'all' ? ' class="on"' : '') + '>전체 (' + S.vol100.length + ')</button>' +
     '</div>';
     $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상 (' + filtered.length + '개)</h2><span class="badge">바이낸스 24h</span></div>' +
       chips +
