@@ -134,94 +134,100 @@
   .chip:active{background:#f8f4ea}
 
   /* 롱숏 */
-  .gauge{height:11px; border-radius:99px; background:#ece7db; display:flex; overflow:hidden}
+  .gauge{height:12px; border-radius:99px; background:#ece7db; display:flex; overflow:hidden}
   .gauge i{display:block; height:100%}
   .g-long{background:linear-gradient(90deg,#0d9d6c,#3ddc97)}
   .g-short{background:linear-gradient(90deg,#f87171,#dc2626); flex:1}
-  .g-labels{display:flex; justify-content:space-between; align-items:baseline; margin-top:7px; font-family:var(--mono); font-size:13px; font-weight:800}
-  .g-labels em{font-style:normal; font-weight:700; font-size:11.5px; color:#475569; margin-left:4px}
+  .g-labels{display:flex; justify-content:space-between; align-items:baseline; margin-top:8px; font-family:var(--mono); font-size:13.5px; font-weight:800}
+  .g-labels em{font-style:normal; font-weight:700; font-size:12px; color:#1e293b; margin-left:5px}
   .up{color:var(--up)} .dn{color:var(--down)}
-  .ls-detail{margin:8px 0 0; font-size:11.5px; color:#4c596f; line-height:1.5}
-  .ls-detail b{color:var(--ink)}
-  .ls-detail .hot{color:#c2410c; font-weight:700}
-  .more{margin-top:9px; width:100%; padding:8px 0; border-radius:9px; cursor:pointer;
-        background:var(--card2); border:1px solid var(--line); color:var(--sub); font-size:11px; font-weight:700}
-  .more span{display:inline-block; transition:transform .2s; font-size:9px; margin-left:2px}
+  .ls-detail{margin:8px 0 0; font-size:12px; font-weight:600; color:#1e293b; line-height:1.55}
+  .ls-detail b{color:#0f172a; font-weight:800}
+  .ls-detail .hot{color:#c2410c; font-weight:800}
+  .more{margin-top:9px; width:100%; padding:9px 0; border-radius:9px; cursor:pointer;
+        background:var(--card2); border:1px solid var(--line); color:#1e293b; font-size:12px; font-weight:800}
+  .more span{display:inline-block; transition:transform .2s; font-size:10px; margin-left:3px}
   .more[aria-expanded="true"] span{transform:rotate(180deg)}
-  .ex-list{margin-top:8px; border-top:1px solid var(--line); padding-top:2px}
-  .ex-row{display:flex; align-items:center; gap:7px; padding:6px 0; border-bottom:1px solid #f0ece2; font-size:11px}
+  .ex-list{margin-top:8px; border-top:1px solid var(--line); padding-top:4px}
+  .ex-row{display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #f0ece2; font-size:12px}
   .ex-row:last-child{border-bottom:0}
-  .ex-row .nm{width:62px; flex:none; color:var(--ink); font-weight:700; letter-spacing:-.3px}
-  .ex-row .kv{font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap}
-  .ex-row .kv b{color:var(--ink)}
+  .ex-row .nm{width:70px; flex:none; color:#0f172a; font-weight:800; font-size:12.5px; letter-spacing:-.3px}
+  .ex-row .kv{font-family:var(--mono); font-size:12px; font-weight:700; color:#334155; white-space:nowrap}
+  .ex-row .kv b{color:#0f172a; font-weight:800}
   .ex-row .kv b.up{color:var(--up)} .ex-row .kv b.dn{color:var(--down)}
-  .ex-row .kvv{margin-left:auto; font-family:var(--mono); font-size:9.5px; color:#a9b2c0; white-space:nowrap}
+  .ex-row .kvv{margin-left:auto; font-family:var(--mono); font-size:12px; font-weight:800; color:#1e293b; white-space:nowrap}
 
   /* 지표 */
   .kv3{display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-top:10px}
-  .kv3 > div{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:7px 8px; min-width:0}
-  .kv3 .k{font-size:9px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .kv3 .v{font-family:var(--mono); font-size:13px; font-weight:700; color:var(--ink); margin-top:1px; white-space:nowrap}
+  .kv3 > div{background:var(--card2); border:1px solid var(--line); border-radius:10px; padding:8px 9px; min-width:0}
+  .kv3 .k{font-size:10.5px; font-weight:800; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .kv3 .v{font-family:var(--mono); font-size:14px; font-weight:800; color:#0f172a; margin-top:2px; white-space:nowrap}
   .kv3 .v.up{color:var(--up)} .kv3 .v.dn{color:var(--down)}
   .grid3{display:grid; grid-template-columns:repeat(3,1fr); gap:8px}
   .stat{background:var(--card2); border:1px solid var(--line); border-radius:12px; padding:9px 10px; min-width:0}
-  .stat .lbl{font-size:9.5px; color:var(--sub); font-weight:700; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
-  .stat .val{font-family:var(--mono); font-size:16px; font-weight:700; letter-spacing:-.5px; color:var(--ink); white-space:nowrap}
+  .stat .lbl{font-size:10.5px; color:#334155; font-weight:800; margin-bottom:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .stat .val{font-family:var(--mono); font-size:16.5px; font-weight:800; letter-spacing:-.5px; color:#0f172a; white-space:nowrap}
   .stat .val.up{color:var(--up)} .stat .val.dn{color:var(--down)} .stat .val.amb{color:#b45309}
-  .stat .sub2{margin-top:2px; font-size:9px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .stat .sub2{margin-top:2px; font-size:10px; font-weight:700; color:#475569; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
 
   /* 리스트 */
   .row{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #f0ece2}
   .row:last-child{border-bottom:0; padding-bottom:0}
-  .row .rk{width:16px; flex:none; font-family:var(--mono); font-size:10px; font-weight:700; color:#64748b}
-  .row .sym{font-family:var(--mono); font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap}
-  .row .pr{font-family:var(--mono); font-size:11px; color:#475569; white-space:nowrap}
-  .row .pct{margin-left:auto; font-family:var(--mono); font-size:12.5px; font-weight:800; white-space:nowrap}
-  .row .vol{display:flex; flex-direction:column; align-items:flex-end; font-family:var(--mono); width:78px; text-align:right; white-space:nowrap; line-height:1.2}
-  .row .vol .usd{font-size:12px; font-weight:800; color:#0f172a}
-  .row .vol .krw{font-size:10px; font-weight:700; color:#64748b; margin-top:1px}
-  #mktModeSeg button{background:#fffdf9; border:1px solid var(--line2); color:#64748b; padding:5px 10px; font-size:10.5px}
+  .row .rk{width:16px; flex:none; font-family:var(--mono); font-size:11px; font-weight:800; color:#475569}
+  .row .sym-wrap{display:flex; flex-direction:column; min-width:0}
+  .row .sym-top{display:flex; align-items:baseline; gap:6px; white-space:nowrap}
+  .row .sym{font-family:var(--mono); font-size:13.5px; font-weight:800; color:#0f172a; white-space:nowrap}
+  .row .pr{font-family:var(--mono); font-size:11.5px; font-weight:700; color:#334155; white-space:nowrap}
+  .row .mcap{font-family:var(--mono); font-size:10px; font-weight:700; color:#475569; margin-top:1px; white-space:nowrap}
+  .row .pct{margin-left:auto; font-family:var(--mono); font-size:13px; font-weight:800; white-space:nowrap}
+  .row .vol{display:flex; flex-direction:column; align-items:flex-end; font-family:var(--mono); width:80px; text-align:right; white-space:nowrap; line-height:1.2}
+  .row .vol .usd{font-size:12.5px; font-weight:800; color:#0f172a}
+  .row .vol .krw{font-size:10px; font-weight:700; color:#475569; margin-top:1px}
+  #mktModeSeg button{background:#fffdf9; border:1px solid var(--line2); color:#475569; padding:5px 10px; font-size:11px; font-weight:700}
   #mktModeSeg button.on{background:#f7931a; border-color:#e07b06; color:#fff}
-  .tag{font-size:9px; color:#b45309; background:#fdf3e3; border:1px solid #f0dfbf; border-radius:5px; padding:1px 5px; white-space:nowrap}
-  .tag.bad{color:#b91c1c; background:#fdecec; border-color:#f5c9c9}
-  .li{display:flex; gap:7px; font-size:11.5px; color:#455266; line-height:1.55; padding:4px 0}
-  .li .b{flex:none; color:var(--btc); font-family:var(--mono); font-size:10px; font-weight:700; width:40px; padding-top:2px}
-  .li b{color:var(--ink)}
+  .tag{font-size:9.5px; font-weight:700; color:#9a3412; background:#ffedd5; border:1px solid #fed7aa; border-radius:5px; padding:1px 6px; white-space:nowrap}
+  .tag.bad{color:#991b1b; background:#fee2e2; border-color:#fecaca}
+  .li{display:flex; gap:7px; font-size:12px; font-weight:600; color:#1e293b; line-height:1.6; padding:4px 0}
+  .li .b{flex:none; color:var(--btc); font-family:var(--mono); font-size:11px; font-weight:800; width:44px; padding-top:1px}
+  .li b{color:#0f172a; font-weight:800}
 
   /* 거래소 바 */
-  .ex{padding:11px 0; border-bottom:1px solid #f0ece2}
+  .ex{padding:12px 0; border-bottom:1px solid #f0ece2}
   .ex:first-of-type{padding-top:2px}
   .ex:last-child{border-bottom:0; padding-bottom:0}
-  .ex-hd{display:flex; align-items:center; gap:6px; flex-wrap:wrap}
-  .ex-hd b{font-size:13.5px; font-weight:800; color:var(--ink)}
-  .ex-flag{font-size:10px; font-weight:700; color:#475569; background:var(--card2); border:1px solid var(--line); border-radius:5px; padding:1px 6px; white-space:nowrap}
-  .ex-flag.hot{color:#b91c1c; background:#fdecec; border-color:#f5c9c9}
-  .ex-taker{margin-left:auto; font-family:var(--mono); font-size:11px; font-weight:700; color:#475569; white-space:nowrap}
-  .bl{display:flex; align-items:center; gap:8px; margin-top:6px}
-  .bl-k{width:28px; flex:none; font-size:11px; font-weight:800; color:#334155}
-  .bl-bar{flex:1; height:9px; border-radius:99px; background:#ece7db; display:flex; overflow:hidden; min-width:0}
+  .ex-hd{display:flex; align-items:center; gap:7px; flex-wrap:wrap}
+  .ex-hd b{font-size:14px; font-weight:800; color:#0f172a}
+  .ex-flag{font-size:10.5px; font-weight:800; color:#334155; background:#f1ede4; border:1px solid #ded7c7; border-radius:5px; padding:2px 6px; white-space:nowrap}
+  .ex-flag.hot{color:#b91c1c; background:#fee2e2; border-color:#fecaca}
+  .ex-taker{margin-left:auto; font-family:var(--mono); font-size:12px; font-weight:800; color:#0f172a; white-space:nowrap}
+  .bl{display:flex; align-items:center; gap:9px; margin-top:7px}
+  .bl-k{width:32px; flex:none; font-size:12px; font-weight:800; color:#0f172a}
+  .bl-bar{flex:1; height:10px; border-radius:99px; background:#ece7db; display:flex; overflow:hidden; min-width:0}
   .bl-bar i{display:block; height:100%}
   .bl-l{background:linear-gradient(90deg,#0d9d6c,#3ddc97)}
   .bl-r{background:linear-gradient(90deg,#f87171,#dc2626); flex:1}
-  .bl-v{width:102px; flex:none; text-align:right; font-family:var(--mono); font-size:11.5px; font-weight:700; color:#1e293b; white-space:nowrap}
-  .bl-v b{font-size:12.5px; font-weight:800}
-  .bl-v em{font-style:normal; color:#475569; font-size:11px; font-weight:700; margin-left:3px}
+  .bl-v{width:115px; flex:none; text-align:right; font-family:var(--mono); font-size:12.5px; font-weight:800; color:#0f172a; white-space:nowrap}
+  .bl-v b{font-size:13px; font-weight:800}
+  .bl-v em{font-style:normal; color:#475569; font-size:11.5px; font-weight:700; margin-left:4px}
 
   .wsi{display:flex; align-items:center; gap:10px; margin:4px 0 10px}
-  .wsi .num{font-family:var(--mono); font-size:25px; font-weight:700; color:#b45309; line-height:1}
-  .wsi .meter{flex:1; height:8px; border-radius:99px; position:relative; background:linear-gradient(90deg,#ef4444,#f59e0b 45%,#10b981)}
-  .wsi .meter .pin{position:absolute; top:50%; width:3px; height:15px; background:#0f172a; border-radius:2px; transform:translate(-50%,-50%); box-shadow:0 0 0 2px #fff}
-  .wsi .tag2{font-size:10px; font-family:var(--mono); color:var(--sub)}
-  .liq{display:flex; align-items:center; gap:8px; padding:6px 0; font-size:11px; border-bottom:1px dashed #eee8db}
+  .wsi .num{font-family:var(--mono); font-size:26px; font-weight:800; color:#b45309; line-height:1}
+  .wsi .meter{flex:1; height:10px; border-radius:99px; position:relative; background:linear-gradient(90deg,#ef4444,#f59e0b 45%,#10b981)}
+  .wsi .meter .pin{position:absolute; top:50%; width:4px; height:17px; background:#0f172a; border-radius:2px; transform:translate(-50%,-50%); box-shadow:0 0 0 2px #fff}
+  .wsi .tag2{font-size:11px; font-weight:800; font-family:var(--mono); color:#334155}
+  .liq{display:flex; align-items:center; gap:8px; padding:6px 0; font-size:12px; border-bottom:1px dashed #eee8db}
   .liq:last-child{border-bottom:0}
-  .liq .p{font-family:var(--mono); font-size:12px; font-weight:700; width:72px; flex:none}
-  .liq .l{color:#4c596f; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
-  .liq .g{font-family:var(--mono); font-size:9.5px; color:#a9b2c0; white-space:nowrap}
+  .liq .p{font-family:var(--mono); font-size:12.5px; font-weight:800; width:74px; flex:none}
+  .liq .l{color:#1e293b; font-weight:700; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .liq .g{font-family:var(--mono); font-size:11px; font-weight:800; color:#475569; white-space:nowrap}
 
   /* 미장 */
-  .idx{display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #f0ece2; font-size:11.5px}
+  .idx{display:flex; align-items:center; gap:8px; padding:7px 0; border-bottom:1px solid #f0ece2; font-size:12px}
   .idx:last-child{border-bottom:0}
-  .idx .n{flex:1; color:var(--ink); font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .idx .n{flex:1; color:#0f172a; font-weight:800; font-size:13px; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .idx .v{font-family:var(--mono); font-size:12.5px; font-weight:800; color:#0f172a}
+  .idx .c{font-family:var(--mono); font-size:12px; font-weight:800; width:56px; text-align:right}
+  .idx .w{font-family:var(--mono); font-size:11.5px; font-weight:700; color:#475569; width:62px; text-align:right}
   .idx .v{font-family:var(--mono); font-size:12px; color:var(--ink)}
   .idx .c{font-family:var(--mono); font-size:10.5px; width:52px; text-align:right}
   .idx .w{font-family:var(--mono); font-size:9.5px; color:#a9b2c0; width:56px; text-align:right}
@@ -458,7 +464,14 @@
       <div class="foot">급등 알트는 바이낸스 USDT 페어·24h 거래대금 $5M 이상, 거래대금 목록은 $100M 이상만 골라 잡코인 노이즈를 뺀 목록입니다.</div>
     </section>
 
-    <!-- ═══ 4페이지: 리포트 ═══ -->
+    <!-- ═══ 4페이지: 10%+$100M 주도주 ═══ -->
+    <section class="page" id="p-surge" hidden>
+      <section class="card" id="surgeCard"></section>
+      <section class="card" id="nearSurgeCard"></section>
+      <div class="foot" id="surgeFoot">바이낸스 선물(USDⓈ-M) 기준 · 24시간 상승률 +10% 이상이면서 거래대금 $1억(약 1,380억 원) 이상 터진 주도주만 실시간으로 골라냅니다.</div>
+    </section>
+
+    <!-- ═══ 5페이지: 리포트 ═══ -->
     <section class="page" id="p-report" hidden>
       <section class="card" id="rpSummary"></section>
       <section class="card" id="rpUs"></section>
@@ -473,6 +486,7 @@
     <button data-tab="summary" class="on"><span class="ic">🏠</span>요약</button>
     <button data-tab="ls"><span class="ic">📊</span>롱·숏</button>
     <button data-tab="alt"><span class="ic">🔥</span>알트</button>
+    <button data-tab="surge"><span class="ic">🎯</span>10%·$100M</button>
     <button data-tab="report"><span class="ic">📰</span>리포트</button>
   </nav>
 </div>
@@ -542,6 +556,7 @@ function krwVolFmt(usd){
   var krw = usd * fx;
   if(krw >= 1e12){
     var jo = Math.floor(krw / 1e12);
+    if(jo >= 10) return jo.toLocaleString('en-US') + '조원';
     var eok = Math.round((krw % 1e12) / 1e8);
     return eok > 0 ? (jo + '조 ' + eok.toLocaleString('en-US') + '억') : (jo + '조원');
   }
@@ -954,7 +969,29 @@ function loadMarket(){
                   });
 
     S.alts = gain; S.vol100 = vol;
-    renderAlts(); renderVol();
+
+    // 🎯 10% 이상 급등 + 거래대금 $100M 이상
+    S.surge = usdt.filter(function(r){
+      return parseFloat(r.priceChangePercent) >= 10 && parseFloat(r.quoteVolume) >= 1e8;
+    }).sort(function(a,b){
+      return parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume);
+    }).map(function(r){
+      return {symbol:r.symbol.slice(0,-4), price:parseFloat(r.lastPrice),
+              change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
+    });
+
+    // 근접 후보 (+5% 이상 & $50M 이상)
+    S.nearSurge = usdt.filter(function(r){
+      var chg = parseFloat(r.priceChangePercent), v = parseFloat(r.quoteVolume);
+      return chg >= 5 && v >= 5e7 && !(chg >= 10 && v >= 1e8);
+    }).sort(function(a,b){
+      return parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent);
+    }).slice(0,10).map(function(r){
+      return {symbol:r.symbol.slice(0,-4), price:parseFloat(r.lastPrice),
+              change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
+    });
+
+    renderAlts(); renderVol(); renderSurge();
     setConn(true);
     return true;
   }
@@ -976,13 +1013,32 @@ function loadMarket(){
 }
 
 function rowHtml(a, i, showVol){
+  var mc = (S.mcaps && S.mcaps[a.symbol]) ? S.mcaps[a.symbol] : null;
+  var mcHtml = mc ? '<span class="mcap">시총 ' + volFmt(mc) + ' (' + krwVolFmt(mc) + ')</span>' : '';
   return '<div class="row">' +
     '<span class="rk">' + (i + 1) + '</span>' +
-    '<span class="sym">' + esc(a.symbol) + '</span>' +
-    '<span class="pr">$' + pfmt(a.price) + '</span>' +
+    '<div class="sym-wrap">' +
+      '<div class="sym-top"><span class="sym">' + esc(a.symbol) + '</span><span class="pr">$' + pfmt(a.price) + '</span></div>' +
+      mcHtml +
+    '</div>' +
     '<span class="pct ' + cls(a.change) + '">' + sgn(a.change, 1) + '</span>' +
     (showVol ? '<span class="vol"><span class="usd">' + volFmt(a.vol) + '</span><span class="krw">' + krwVolFmt(a.vol) + '</span></span>' : '') +
   '</div>';
+}
+
+function loadMarketCaps(){
+  return getJSON('https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&order=market_cap_desc&per_page=250&page=1', 9000)
+    .then(function(rows){
+      if(!Array.isArray(rows)) return;
+      var map = {};
+      for(var i=0; i<rows.length; i++){
+        var s = (rows[i].symbol || '').toUpperCase();
+        var mc = parseFloat(rows[i].market_cap);
+        if(s && mc > 0 && (!map[s] || mc > map[s])) map[s] = mc;
+      }
+      S.mcaps = map;
+      renderAlts(); renderVol(); renderSurge();
+    }).catch(function(){});
 }
 function renderAlts(){
   var top = S.alts.slice(0,5);
@@ -998,6 +1054,31 @@ function renderVol(){
   if($('#volBig')){
     $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상</h2><span class="badge">바이낸스 24h · 스테이블 제외</span></div>' +
       (S.vol100.length ? S.vol100.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
+  }
+}
+
+function renderSurge(){
+  var isFut = (S.marketMode === 'futures');
+  var bText = isFut ? '바이낸스 선물' : '바이낸스 현물';
+  var list = S.surge || [];
+  var near = S.nearSurge || [];
+
+  if($('#surgeCard')){
+    var emptyMsg = '<div style="padding:18px 8px; text-align:center; color:#475569; font-size:12.5px; font-weight:700; line-height:1.6;">' +
+      '현재 <b style="color:#0f172a">+10% 이상 급등 + $100M 이상</b> 조건을<br>동시에 충족하는 코인이 없습니다.' +
+      '</div>';
+    $('#surgeCard').innerHTML =
+      '<div class="card-hd"><span class="ic">🎯</span><h2>10%↑ 급등 &amp; $100M↑</h2><span class="badge">' + bText + ' · ' + list.length + '종목</span></div>' +
+      (list.length ? list.map(function(a,i){ return rowHtml(a,i,true); }).join('') : emptyMsg);
+  }
+  if($('#nearSurgeCard')){
+    var nearEmpty = '<div style="padding:12px 8px; text-align:center; color:#64748b; font-size:12px; font-weight:700;">해당하는 근접 종목이 없습니다.</div>';
+    $('#nearSurgeCard').innerHTML =
+      '<div class="card-hd"><span class="ic">👀</span><h2>근접 후보 (+5%↑ · $50M↑)</h2><span class="badge">' + bText + '</span></div>' +
+      (near.length ? near.map(function(a,i){ return rowHtml(a,i,true); }).join('') : nearEmpty);
+  }
+  if($('#surgeFoot')){
+    $('#surgeFoot').textContent = (isFut ? '바이낸스 선물(USDⓈ-M)' : '바이낸스 현물') + ' 기준 · 24시간 상승률 +10% 이상이면서 거래대금 $1억 이상 터진 주도주만 실시간으로 골라냅니다.';
   }
 }
 
@@ -1039,6 +1120,7 @@ function loadPremium(){
     renderPremium();
     renderAlts();
     renderVol();
+    renderSurge();
   }).catch(function(){});
 }
 function renderPremium(){
@@ -1426,6 +1508,7 @@ function boot(){
   loadMA();
   loadTickers().then(function(){ loadPremium(); });
   loadMarket();
+  loadMarketCaps();
   loadFng();
   setClock();
 
