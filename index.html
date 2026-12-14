@@ -86,7 +86,7 @@
   }
   .tf-seg button.on, .mode-seg button.on{background:#22324c; color:#58a6ff; box-shadow:0 1px 3px rgba(0,0,0,.3)}
   .tf-seg button:hover, .mode-seg button:hover{color:#fff}
-  #lwcChartBox{position:relative; width:100%; height:280px}
+  #lwcChartBox{position:relative; width:100%; height:220px}
 
   .hero-sub{margin-top:2px; font-family:var(--mono); font-size:9.5px; color:#67799a}
   .ma-badges{display:flex; gap:6px; margin:9px 0 8px; flex-wrap:wrap}
@@ -98,7 +98,7 @@
   .ma-b.m200 i{background:var(--ma200); box-shadow:0 0 6px rgba(59,130,246,.7)}
   .ma-b.m300 i{background:var(--ma300); box-shadow:0 0 6px rgba(239,68,68,.7)}
   .tv-wrap{position:relative; background:#0b1220; border:1px solid #1b2740; border-radius:12px; overflow:hidden}
-  #tvChart{height:280px; width:100%}
+  #tvChart{height:220px; width:100%}
   .tv-fallback{
     position:absolute; inset:0; display:grid; place-items:center; gap:8px; text-align:center; padding:16px;
     background:rgba(11,18,32,.94); color:#93a4bb; font-size:11px; line-height:1.6;
@@ -568,7 +568,7 @@
 
 /* ═════════ 설정 ═════════ */
 var SYMS = {
-  btc:{key:'btc', label:'BTC', tv:'BINANCE:BTCUSDT', pair:'BTCUSDT', title:'BTC / USDT · 바이낸스', unit:'$', dec:0},
+  btc:{key:'btc', label:'BTC', tv:'BINANCE:BTCUSDT', pair:'BTCUSDT', title:'BTC / USDT · 바이낸스', unit:'$', dec:2},
   eth:{key:'eth', label:'ETH', tv:'BINANCE:ETHUSDT', pair:'ETHUSDT', title:'ETH / USDT · 바이낸스', unit:'$', dec:2},
   ndx:{key:'ndx', label:'나스닥', tv:'NASDAQ:QQQ', pair:null, title:'나스닥 종합지수 · 금 12/11 마감 · 차트는 QQQ ETF', unit:'', dec:2}
 };
@@ -725,7 +725,7 @@ function mountChart(){
 function mountLwcChart(s){
   var host = $('#tvChart');
   var w = host.clientWidth || 360;
-  var h = host.clientHeight || 280;
+  var h = host.clientHeight || 220;
 
   lwcChart = LightweightCharts.createChart(host, {
     width: w,
@@ -815,10 +815,11 @@ function loadLwcData(s, preserveView){
   var tf = S.chartTf || '1d';
   binanceKlines(s.pair, tf, 1000).then(function(k){
     if(!Array.isArray(k) || k.length < 30 || !lwcCandles) return;
+    var kstOffset = (tf !== '1d') ? (9 * 3600) : 0;
     var candles = [];
     for(var i=0; i<k.length; i++){
       candles.push({
-        time: Math.floor(k[i][0] / 1000),
+        time: Math.floor(k[i][0] / 1000) + kstOffset,
         open: parseFloat(k[i][1]),
         high: parseFloat(k[i][2]),
         low: parseFloat(k[i][3]),
@@ -826,6 +827,16 @@ function loadLwcData(s, preserveView){
       });
     }
     lwcLastCandle = candles[candles.length - 1];
+    var liveTick = S.tick[s.key];
+    if(liveTick && liveTick.price){
+      lwcLastCandle.close = liveTick.price;
+      if(liveTick.price > lwcLastCandle.high) lwcLastCandle.high = liveTick.price;
+      if(liveTick.price < lwcLastCandle.low) lwcLastCandle.low = liveTick.price;
+    } else if(lwcLastCandle){
+      S.tick[s.key] = S.tick[s.key] || {price: lwcLastCandle.close, change: 0};
+      S.tick[s.key].price = lwcLastCandle.close;
+      renderHeader();
+    }
     lwcCandles.setData(candles);
 
     // 이동평균선 계산
@@ -1020,7 +1031,7 @@ function loadTickers(){
 
     // 차트 현재 봉(마지막 캔들) 가격을 상단 실시간 시세와 동기화
     var cur = S.tick[S.sym];
-    if(cur && lwcCandles && lwcLastCandle && S.chartMode === 'lwc' && S.sym !== 'qqq'){
+    if(cur && lwcCandles && lwcLastCandle && S.chartMode !== 'tv' && S.sym !== 'ndx'){
       lwcLastCandle.close = cur.price;
       if(cur.price > lwcLastCandle.high) lwcLastCandle.high = cur.price;
       if(cur.price < lwcLastCandle.low) lwcLastCandle.low = cur.price;
@@ -2142,7 +2153,7 @@ function boot(){
   /* 실시간 갱신: 시세·차트 1초, 알트/거래대금/주도주 2.5초 */
   setInterval(function(){ if(document.hidden) return; loadTickers().then(loadPremium); }, 1000);
   setInterval(function(){ if(document.hidden) return; loadMarket(); }, 2500);
-  setInterval(function(){ if(document.hidden) return; if(S.chartMode === 'lwc' && SYMS[S.sym] && SYMS[S.sym].pair) loadLwcData(SYMS[S.sym], true); }, 10000);
+  setInterval(function(){ if(document.hidden) return; if(S.chartMode !== 'tv' && SYMS[S.sym] && SYMS[S.sym].pair) loadLwcData(SYMS[S.sym], true); }, 10000);
   setInterval(function(){ if(document.hidden) return; loadMA(); }, 60000);
   setInterval(function(){ if(document.hidden) return; loadFng(); }, 180000);
   setInterval(function(){ if(!document.hidden) setClock(); }, 1000);
