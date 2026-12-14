@@ -1587,12 +1587,25 @@ function renderAlts(){
       (S.alts.length ? S.alts.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
   }
 }
+S.volCat = S.volCat || 'all';
+var VOL_MAJORS = {BTC:1, ETH:1, SOL:1, XRP:1, BNB:1, DOGE:1, ADA:1, AVAX:1, SUI:1, TRX:1, LINK:1, TON:1, LTC:1, BCH:1, DOT:1};
+
 function renderVol(){
   var list = S.vol100.slice(0,12);
   if($('#volList')) $('#volList').innerHTML = list.length ? list.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">잠시 후 다시 시도합니다</span></div>';
   if($('#volBig')){
-    $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상 (' + S.vol100.length + '개)</h2><span class="badge">바이낸스 24h · 전체</span></div>' +
-      (S.vol100.length ? S.vol100.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
+    var cat = S.volCat || 'all';
+    var filtered = (cat === 'all') ? S.vol100 : S.vol100.filter(function(a){
+      return cat === 'major' ? !!VOL_MAJORS[a.symbol] : !VOL_MAJORS[a.symbol];
+    });
+    var chips = '<div class="news-chips" id="volFilterChips" style="margin-bottom:8px; padding-bottom:2px">' +
+      '<button data-vcat="all"' + (cat === 'all' ? ' class="on"' : '') + '>전체 (' + S.vol100.length + ')</button>' +
+      '<button data-vcat="major"' + (cat === 'major' ? ' class="on"' : '') + '>메이저</button>' +
+      '<button data-vcat="alt"' + (cat === 'alt' ? ' class="on"' : '') + '>알트</button>' +
+    '</div>';
+    $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상 (' + filtered.length + '개)</h2><span class="badge">바이낸스 24h</span></div>' +
+      chips +
+      (filtered.length ? filtered.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">해당 분류에 $100M 이상 종목이 없습니다</span></div>');
   }
 }
 
@@ -2068,6 +2081,15 @@ function boot(){
 
   /* 1페이지 뉴스 바로가기 버튼 */
   if($('#btnGoNews')) $('#btnGoNews').addEventListener('click', function(){ switchTab('news'); });
+
+  /* 거래대금 $100M 이상 메이저/알트 필터 */
+  document.addEventListener('click', function(e){
+    var vbtn = e.target.closest ? e.target.closest('#volFilterChips button[data-vcat]') : null;
+    if(vbtn){
+      S.volCat = vbtn.getAttribute('data-vcat') || 'all';
+      renderVol();
+    }
+  });
 
   /* 뉴스 탭 카테고리 필터 */
   $$('#newsFilterChips button').forEach(function(b){
