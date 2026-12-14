@@ -173,11 +173,13 @@
   /* 리스트 */
   .row{display:flex; align-items:center; gap:8px; padding:8px 0; border-bottom:1px solid #f0ece2}
   .row:last-child{border-bottom:0; padding-bottom:0}
-  .row .rk{width:14px; flex:none; font-family:var(--mono); font-size:9px; color:#a9b2c0}
-  .row .sym{font-family:var(--mono); font-size:12.5px; font-weight:700; color:var(--ink); white-space:nowrap}
-  .row .pr{font-family:var(--mono); font-size:10px; color:var(--muted); white-space:nowrap}
-  .row .pct{margin-left:auto; font-family:var(--mono); font-size:12.5px; font-weight:700; white-space:nowrap}
-  .row .vol{font-family:var(--mono); font-size:9.5px; color:#a9b2c0; width:58px; text-align:right; white-space:nowrap}
+  .row .rk{width:16px; flex:none; font-family:var(--mono); font-size:10px; font-weight:700; color:#64748b}
+  .row .sym{font-family:var(--mono); font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap}
+  .row .pr{font-family:var(--mono); font-size:11px; color:#475569; white-space:nowrap}
+  .row .pct{margin-left:auto; font-family:var(--mono); font-size:12.5px; font-weight:800; white-space:nowrap}
+  .row .vol{font-family:var(--mono); font-size:12px; font-weight:800; color:#0f172a; width:68px; text-align:right; white-space:nowrap}
+  #mktModeSeg button{background:#fffdf9; border:1px solid var(--line2); color:#64748b; padding:5px 10px; font-size:10.5px}
+  #mktModeSeg button.on{background:#f7931a; border-color:#e07b06; color:#fff}
   .tag{font-size:9px; color:#b45309; background:#fdf3e3; border:1px solid #f0dfbf; border-radius:5px; padding:1px 5px; white-space:nowrap}
   .tag.bad{color:#b91c1c; background:#fdecec; border-color:#f5c9c9}
   .li{display:flex; gap:7px; font-size:11.5px; color:#455266; line-height:1.55; padding:4px 0}
@@ -394,10 +396,21 @@
         <div id="usPoints"></div>
       </section>
 
+      <!-- 바이낸스 선물/현물 전환 -->
+      <div style="display:flex; justify-content:space-between; align-items:center; margin:16px 2px 8px">
+        <div style="font-size:11px; font-weight:800; color:var(--ink); display:flex; align-items:center; gap:4px">
+          <span>⚡ 바이낸스 시장 기준</span>
+        </div>
+        <div class="seg seg-sm" id="mktModeSeg">
+          <button data-mkt="futures" class="on">🔥 선물 (Futures)</button>
+          <button data-mkt="spot">현물 (Spot)</button>
+        </div>
+      </div>
+
       <section class="card" id="s-alts">
         <div class="card-hd">
-          <span class="ic">🚀</span><h2>24시간 급등 알트 TOP 5</h2>
-          <span class="badge" id="altsBadge">실시간</span>
+          <span class="ic">🚀</span><h2 id="altsTitle">24시간 급등 알트 TOP 5</h2>
+          <span class="badge" id="altsBadge">바이낸스 선물</span>
         </div>
         <div id="altLive"><div class="row"><span class="pr">불러오는 중…</span></div></div>
         <div style="margin-top:9px; border-top:1px dashed var(--line); padding-top:9px" id="altWatch"></div>
@@ -406,10 +419,10 @@
       <section class="card" id="s-vol">
         <div class="card-hd">
           <span class="ic">💰</span><h2>거래대금 $100M 이상</h2>
-          <span class="badge" id="volBadge">실시간</span>
+          <span class="badge" id="volBadge">바이낸스 선물</span>
         </div>
         <div id="volList"><div class="row"><span class="pr">불러오는 중…</span></div></div>
-        <div class="foot" style="margin-top:8px">바이낸스 USDT 페어 · 24시간 거래대금 $1억 이상, 거래대금 순(스테이블코인 제외).</div>
+        <div class="foot" id="volFoot" style="margin-top:8px">바이낸스 선물(USDⓈ-M) USDT 페어 · 24시간 거래대금 $1억 이상, 거래대금 순.</div>
       </section>
 
       <div class="tip" id="s-one"></div>
@@ -880,14 +893,33 @@ function loadTickers(){
   });
 }
 
-/* ═════════ 급등 알트 + 거래대금 100M ═════════ */
+/* ═════════ 급등 알트 + 거래대금 100M (선물 vs 현물) ═════════ */
+S.marketMode = S.marketMode || 'futures';
+
+function updateMarketBadges(){
+  var isFut = (S.marketMode === 'futures');
+  var bText = isFut ? '바이낸스 선물' : '바이낸스 현물';
+  var fText = isFut ?
+    '바이낸스 선물(USDⓈ-M) USDT 무기한 페어 · 24시간 거래대금 $1억 이상, 거래대금 순.' :
+    '바이낸스 현물 USDT 페어 · 24시간 거래대금 $1억 이상, 거래대금 순(스테이블 제외).';
+  if($('#altsBadge')) $('#altsBadge').textContent = bText;
+  if($('#volBadge')) $('#volBadge').textContent = bText;
+  if($('#volFoot')) $('#volFoot').textContent = fText;
+}
+
 function loadMarket(){
-  return binance('/api/v3/ticker/24hr').then(function(rows){
-    if(!Array.isArray(rows)) return;
+  var isFut = (S.marketMode === 'futures');
+  updateMarketBadges();
+
+  function processRows(rows){
+    if(!Array.isArray(rows) || !rows.length) return false;
     var STABLE = {USDT:1, USDC:1, FDUSD:1, TUSD:1, DAI:1, BUSD:1, USDP:1, EUR:1, AEUR:1, USD1:1};
     var usdt = rows.filter(function(r){
-      return r.symbol.slice(-4) === 'USDT' && !STABLE[r.symbol.slice(0, -4)];
+      return r.symbol && r.symbol.slice(-4) === 'USDT' && !STABLE[r.symbol.slice(0, -4)];
     });
+    if(!usdt.length) return false;
+
+    // 24h 급등 알트
     var gain = usdt.filter(function(r){ return parseFloat(r.quoteVolume) >= 5e6; })
                   .sort(function(a,b){ return parseFloat(b.priceChangePercent) - parseFloat(a.priceChangePercent); })
                   .slice(0,10)
@@ -895,6 +927,8 @@ function loadMarket(){
                     return {symbol:r.symbol.slice(0,-4), price:parseFloat(r.lastPrice),
                             change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
                   });
+
+    // 24h 거래대금 $100M 이상
     var vol = usdt.filter(function(r){ return parseFloat(r.quoteVolume) >= 1e8; })
                   .sort(function(a,b){ return parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume); })
                   .slice(0,16)
@@ -902,10 +936,27 @@ function loadMarket(){
                     return {symbol:r.symbol.slice(0,-4), price:parseFloat(r.lastPrice),
                             change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
                   });
+
     S.alts = gain; S.vol100 = vol;
     renderAlts(); renderVol();
     setConn(true);
-  }).catch(function(){ setConn(false); });
+    return true;
+  }
+
+  if(isFut){
+    // 바이낸스 선물 Ticker API (사용자 기기/한국망에서 정상 호출)
+    return getJSON('https://fapi.binance.com/fapi/v1/ticker/24hr', 7000)
+      .then(function(rows){
+        if(!processRows(rows)) throw new Error('futures empty');
+      })
+      .catch(function(e){
+        // 차단 환경 폴백 (현물 데이터)
+        console.warn('Futures API fallback to spot:', e);
+        return binance('/api/v3/ticker/24hr').then(processRows);
+      });
+  } else {
+    return binance('/api/v3/ticker/24hr').then(processRows);
+  }
 }
 
 function rowHtml(a, i, showVol){
@@ -929,7 +980,7 @@ function renderVol(){
   var list = S.vol100.slice(0,12);
   if($('#volList')) $('#volList').innerHTML = list.length ? list.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">잠시 후 다시 시도합니다</span></div>';
   if($('#volBig')){
-    $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상</h2><span class="badge">24h · 스테이블 제외</span></div>' +
+    $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상</h2><span class="badge">바이낸스 24h · 스테이블 제외</span></div>' +
       (S.vol100.length ? S.vol100.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
   }
 }
@@ -1288,6 +1339,17 @@ function boot(){
   /* 코인 전환 */
   $$('#coinSeg button').forEach(function(b){
     b.addEventListener('click', function(){ setSymbol(b.getAttribute('data-sym')); });
+  });
+
+  /* 바이낸스 시장 모드 전환 (선물 vs 현물) */
+  $$('#mktModeSeg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var mkt = b.getAttribute('data-mkt');
+      if(S.marketMode === mkt) return;
+      S.marketMode = mkt;
+      $$('#mktModeSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      loadMarket();
+    });
   });
 
   /* 차트 모드 전환 (3색선 vs TV 위젯) */
