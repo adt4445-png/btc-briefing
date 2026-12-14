@@ -177,7 +177,9 @@
   .row .sym{font-family:var(--mono); font-size:13px; font-weight:800; color:var(--ink); white-space:nowrap}
   .row .pr{font-family:var(--mono); font-size:11px; color:#475569; white-space:nowrap}
   .row .pct{margin-left:auto; font-family:var(--mono); font-size:12.5px; font-weight:800; white-space:nowrap}
-  .row .vol{font-family:var(--mono); font-size:12px; font-weight:800; color:#0f172a; width:68px; text-align:right; white-space:nowrap}
+  .row .vol{display:flex; flex-direction:column; align-items:flex-end; font-family:var(--mono); width:78px; text-align:right; white-space:nowrap; line-height:1.2}
+  .row .vol .usd{font-size:12px; font-weight:800; color:#0f172a}
+  .row .vol .krw{font-size:10px; font-weight:700; color:#64748b; margin-top:1px}
   #mktModeSeg button{background:#fffdf9; border:1px solid var(--line2); color:#64748b; padding:5px 10px; font-size:10.5px}
   #mktModeSeg button.on{background:#f7931a; border-color:#e07b06; color:#fff}
   .tag{font-size:9px; color:#b45309; background:#fdf3e3; border:1px solid #f0dfbf; border-radius:5px; padding:1px 5px; white-space:nowrap}
@@ -533,6 +535,20 @@ function volFmt(v){
   if(v >= 1e9) return '$' + (v/1e9).toFixed(2) + 'B';
   if(v >= 1e6) return '$' + Math.round(v/1e6) + 'M';
   return '$' + Math.round(v/1e3) + 'K';
+}
+function krwVolFmt(usd){
+  if(!usd) return '';
+  var fx = (S.premium && S.premium.fx) ? S.premium.fx : 1380;
+  var krw = usd * fx;
+  if(krw >= 1e12){
+    var jo = Math.floor(krw / 1e12);
+    var eok = Math.round((krw % 1e12) / 1e8);
+    return eok > 0 ? (jo + '조 ' + eok.toLocaleString('en-US') + '억') : (jo + '조원');
+  }
+  if(krw >= 1e8){
+    return Math.round(krw / 1e8).toLocaleString('en-US') + '억원';
+  }
+  return Math.round(krw / 1e4).toLocaleString('en-US') + '만원';
 }
 function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/[&<>"]/g, function(c){
   return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];
@@ -965,7 +981,7 @@ function rowHtml(a, i, showVol){
     '<span class="sym">' + esc(a.symbol) + '</span>' +
     '<span class="pr">$' + pfmt(a.price) + '</span>' +
     '<span class="pct ' + cls(a.change) + '">' + sgn(a.change, 1) + '</span>' +
-    (showVol ? '<span class="vol">' + volFmt(a.vol) + '</span>' : '') +
+    (showVol ? '<span class="vol"><span class="usd">' + volFmt(a.vol) + '</span><span class="krw">' + krwVolFmt(a.vol) + '</span></span>' : '') +
   '</div>';
 }
 function renderAlts(){
@@ -1021,6 +1037,8 @@ function loadPremium(){
     var cbPrem = (cb && btc) ? (cb / btc - 1) * 100 : null;
     S.premium = {upbit:upbit, cb:cb, fx:fx, kimchi:kimchi, cbPrem:cbPrem};
     renderPremium();
+    renderAlts();
+    renderVol();
   }).catch(function(){});
 }
 function renderPremium(){
