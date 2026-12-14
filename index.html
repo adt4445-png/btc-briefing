@@ -1269,6 +1269,39 @@ function boot(){
     b.addEventListener('click', function(){ setSymbol(b.getAttribute('data-sym')); });
   });
 
+  /* 차트 모드 전환 (3색선 vs TV 위젯) */
+  $$('#chartModeSeg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var mode = b.getAttribute('data-mode');
+      if(S.chartMode === mode) return;
+      S.chartMode = mode;
+      $$('#chartModeSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      mountChart();
+    });
+  });
+
+  /* 차트 시간봉 전환 (15m, 1h, 4h, 1d) */
+  $$('#tfSeg button').forEach(function(b){
+    b.addEventListener('click', function(){
+      var tf = b.getAttribute('data-tf');
+      if(S.chartTf === tf) return;
+      S.chartTf = tf;
+      $$('#tfSeg button').forEach(function(x){ x.classList.toggle('on', x === b); });
+      var s = SYMS[S.sym];
+      if(!s) return;
+      if(s.pair && S.chartMode === 'color'){
+        if(lwcChart) lwcChart.applyOptions({ timeScale: { timeVisible: tf !== '1d' } });
+        loadLwcData(s);
+      } else {
+        mountChart();
+      }
+    });
+  });
+
+  window.addEventListener('resize', function(){
+    if(lwcChart){ var h = $('#tvChart'); if(h) lwcChart.applyOptions({ width: h.clientWidth }); }
+  });
+
   /* 탭 */
   $$('#nav button').forEach(function(b){
     b.addEventListener('click', function(){ switchTab(b.getAttribute('data-tab')); });
