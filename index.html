@@ -236,20 +236,29 @@
        font-size:11.5px; color:#5b4a2e; line-height:1.55}
   .tip b{color:#8a5a12}
 
-  .news{padding:9px 0; border-bottom:1px solid #f0ece2}
+  .news{padding:13px 8px; border-bottom:1px solid #e2dcd0; transition:background .15s; cursor:pointer; display:block}
   .news:last-child{border-bottom:0; padding-bottom:0}
-  .news .nt{display:flex; align-items:center; gap:6px; margin-bottom:3px}
-  .news .nt .t2{font-size:9px; font-weight:800; color:#b45309; background:#fdf3e3; border:1px solid #f0dfbf; border-radius:5px; padding:1px 5px}
-  .news .nt .w2{font-family:var(--mono); font-size:8.5px; color:#a9b2c0}
-  .news .ttl{font-size:12px; font-weight:700; color:var(--ink); line-height:1.4; letter-spacing:-.2px}
-  .news .dsc{font-size:10.5px; color:var(--sub); line-height:1.5; margin-top:2px}
+  .news:active{background:#f5f0e4; border-radius:10px}
+  .news .nt{display:flex; align-items:center; gap:8px; margin-bottom:5px}
+  .news .nt .t2{font-size:11px; font-weight:800; color:#7c2d12; background:#ffedd5; border:1.5px solid #fdba74; border-radius:6px; padding:2px 7px}
+  .news .nt .t2.kr{color:#1e40af; background:#dbeafe; border-color:#93c5fd}
+  .news .nt .t2.gl{color:#065f46; background:#d1fae5; border-color:#6ee7b7}
+  .news .nt .w2{font-family:var(--mono); font-size:11px; font-weight:800; color:#0f172a}
+  .news .nt .go-hint{margin-left:auto; font-size:11px; font-weight:800; color:#475569}
+  .news .ttl{font-size:14.5px; font-weight:800; color:#000000; line-height:1.45; letter-spacing:-.3px}
+  .news .dsc{font-size:12.5px; font-weight:600; color:#1e293b; line-height:1.55; margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
+  .nm-body{font-size:14px; font-weight:600; color:#0f172a; line-height:1.75; background:#fbf8f1; border:1px solid #e7e2d6; border-radius:12px; padding:14px; margin:12px 0; white-space:pre-line}
+  .nm-orig{font-size:12px; font-weight:600; color:#475569; line-height:1.6; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px}
+  .nm-actions{display:flex; gap:8px; margin-top:12px}
+  .nm-btn{flex:1; padding:12px 10px; border-radius:12px; border:1.5px solid #cbd5e1; background:#fffdf9; color:#0f172a; font-size:13px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer}
+  .nm-btn.pri{background:#0f172a; border-color:#0f172a; color:#ffffff}
   .gl{margin-top:8px; padding-top:8px; border-top:1px solid #f0ece2}
   .gl:first-of-type{margin-top:0; padding-top:0; border-top:0}
   .gl .t{font-size:11.5px; font-weight:800; color:var(--ink)}
   .gl .t::before{content:'· '; color:var(--btc)}
   .gl .d{font-size:11px; color:var(--sub); line-height:1.5; margin-top:1px}
 
-  .foot{margin:13px 2px 0; font-size:9.5px; color:#a9b2c0; line-height:1.6}
+  .foot{margin:13px 2px 0; font-size:10.5px; font-weight:700; color:#475569; line-height:1.6}
 
 
   /* 클릭 가능한 코인 행 & 모달 */
@@ -275,8 +284,8 @@
   .m-cell .s{font-family:var(--mono); font-size:10.5px; font-weight:700; color:#475569; margin-top:1px}
   .news-chips{display:flex; gap:6px; overflow-x:auto; padding-bottom:8px; margin-bottom:4px; scrollbar-width:none}
   .news-chips::-webkit-scrollbar{display:none}
-  .news-chips button{flex:none; padding:5px 11px; border-radius:99px; border:1px solid var(--line2); background:#fffdf9; color:#475569; font-size:11.5px; font-weight:800; cursor:pointer}
-  .news-chips button.on{background:#0f172a; border-color:#0f172a; color:#fff}
+  .news-chips button{flex:none; padding:6px 13px; border-radius:99px; border:1.5px solid #cbd5e1; background:#fffdf9; color:#0f172a; font-size:12px; font-weight:800; cursor:pointer}
+  .news-chips button.on{background:#0f172a; border-color:#0f172a; color:#fff; box-shadow:0 2px 6px rgba(15,23,42,.2)}
 
   /* 하단 탭 */
   .nav{
@@ -462,7 +471,7 @@
 
       <div class="tip" id="s-one"></div>
 
-      <button class="more" id="btnGoNews" style="margin-top:11px; background:#fffdf9; border:1px solid var(--line2); padding:11px 0; font-size:12.5px">📰 오늘의 주요 뉴스 보러가기 →</button>
+      <button class="more" id="btnGoNews" style="margin-top:11px; background:#fffdf9; border:1px solid var(--line2); padding:11px 0; font-size:12.5px; font-weight:800; color:#0f172a">📰 오늘의 주요 뉴스 보러가기 →</button>
 
       <div class="foot" id="rptFoot2"></div>
     </section>
@@ -496,25 +505,18 @@
     <section class="page" id="p-news" hidden>
       <div class="news-chips" id="newsFilterChips">
         <button data-cat="all" class="on">전체</button>
-        <button data-cat="BTC">BTC</button>
-        <button data-cat="미장">미장·거시</button>
-        <button data-cat="알트">알트·수급</button>
+        <button data-cat="kr">국내·블록미디어</button>
+        <button data-cat="global">해외·자동번역</button>
+        <button data-cat="brief">브리핑 요약</button>
       </div>
-      <section class="card" id="newsPageCard">
+      <section class="card" id="newsFeedCard">
         <div class="card-hd">
-          <span class="ic">📰</span><h2>주요 뉴스</h2>
-          <span class="badge" id="newsPageBadge">브리핑</span>
+          <span class="ic">⚡</span><h2>실시간 코인 뉴스 타임라인</h2>
+          <span class="badge" id="newsTotalBadge">불러오는 중</span>
         </div>
-        <div id="newsList"></div>
+        <div id="unifiedNewsList"><div class="row"><span class="pr">뉴스를 불러오고 있습니다…</span></div></div>
       </section>
-      <section class="card" id="globalNewsCard">
-        <div class="card-hd">
-          <span class="ic">🌍</span><h2>해외 코인 속보 (자동 번역)</h2>
-          <span class="badge" id="globalNewsBadge">실시간</span>
-        </div>
-        <div id="globalNewsList"><div class="row"><span class="pr">해외 뉴스 번역 중…</span></div></div>
-      </section>
-      <div class="foot">브리핑 뉴스는 매일 07:00 갱신, 해외 속보는 Cointelegraph·CoinDesk 최신 기사를 실시간 한국어로 번역해 보여줍니다.</div>
+      <div class="foot">국내(블록미디어) · 해외(Cointelegraph·CoinDesk 자동번역) · 07:00 브리핑을 한곳에 모았습니다. 제목을 누르면 기사 본문을 볼 수 있습니다.</div>
     </section>
 
     <!-- ═══ 6페이지: 리포트 ═══ -->
@@ -1240,23 +1242,110 @@ function closeCoinModal(fromPop){
   }
 }
 
+function stripHtml(s){
+  return String(s || '').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/\s+/g, ' ').trim();
+}
+
+function fmtNewsDate(str){
+  if(!str) return '';
+  var d = new Date(str.replace(' ', 'T') + (str.indexOf('Z') < 0 && str.indexOf('+') < 0 ? 'Z' : ''));
+  if(isNaN(d.getTime())) return str;
+  var kst = new Date(d.getTime() + 9*3600*1000);
+  return ('0' + (kst.getUTCMonth()+1)).slice(-2) + '/' + ('0' + kst.getUTCDate()).slice(-2) + ' ' + ('0' + kst.getUTCHours()).slice(-2) + ':' + ('0' + kst.getUTCMinutes()).slice(-2);
+}
+
+S.newsCat = 'all';
+S.allNews = [];
+
+function buildUnifiedNews(){
+  var items = [];
+  if(S.krNews && S.krNews.length) items = items.concat(S.krNews);
+  if(S.globalNews && S.globalNews.length) items = items.concat(S.globalNews);
+  if(S.brief && Array.isArray(S.brief.news)){
+    S.brief.news.forEach(function(n){
+      items.push({
+        cat: 'brief',
+        tag: n.tag || '브리핑',
+        tagCls: '',
+        when: n.when || '오늘',
+        title: n.title,
+        desc: n.desc || '',
+        body: n.desc || '',
+        origTitle: '',
+        link: 'https://search.naver.com/search.naver?where=news&query=' + encodeURIComponent(n.title.split('—')[0].trim()),
+        linkLabel: '네이버 관련 기사 검색 ↗',
+        ts: Date.now() - 3600000
+      });
+    });
+  }
+  S.allNews = items;
+  renderUnifiedNews();
+}
+
+function renderUnifiedNews(){
+  var box = $('#unifiedNewsList');
+  if(!box) return;
+  var list = (S.newsCat === 'all') ? S.allNews : S.allNews.filter(function(n){ return n.cat === S.newsCat; });
+  if($('#newsTotalBadge')) $('#newsTotalBadge').textContent = list.length + '건';
+  if(!list.length){
+    box.innerHTML = '<div style="padding:18px; text-align:center; color:#475569; font-size:12.5px; font-weight:700">뉴스를 불러오는 중이거나 해당 분류 뉴스가 없습니다.</div>';
+    return;
+  }
+  box.innerHTML = list.map(function(n){
+    var idx = S.allNews.indexOf(n);
+    return '<div class="news" data-news-idx="' + idx + '">' +
+      '<div class="nt"><span class="t2 ' + (n.tagCls || '') + '">' + esc(n.tag) + '</span><span class="w2">' + esc(n.when) + '</span><span class="go-hint">기사 보기 ›</span></div>' +
+      '<div class="ttl">' + esc(n.title) + '</div>' +
+      (n.desc ? '<div class="dsc">' + esc(n.desc) + '</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
 function loadGlobalNews(){
-  var feeds = [
+  var krUrl = 'https://api.rss2json.com/v1/api.json?rss_url=' + encodeURIComponent('https://www.blockmedia.co.kr/feed');
+  var glFeeds = [
     {src:'Cointelegraph', url:'https://api.rss2json.com/v1/api.json?rss_url=https://cointelegraph.com/rss'},
     {src:'CoinDesk', url:'https://api.rss2json.com/v1/api.json?rss_url=https://www.coindesk.com/arc/outboundfeeds/rss/'}
   ];
-  Promise.all(feeds.map(function(f){
+
+  /* 1. 국내 블록미디어 실시간 RSS */
+  getJSON(krUrl, 8000).then(function(j){
+    var rows = (j && Array.isArray(j.items)) ? j.items.slice(0, 8) : [];
+    S.krNews = rows.map(function(it){
+      var cleanBody = stripHtml(it.content || it.description || '');
+      return {
+        cat: 'kr',
+        tag: '블록미디어',
+        tagCls: 'kr',
+        when: fmtNewsDate(it.pubDate),
+        title: stripHtml(it.title),
+        desc: cleanBody,
+        body: cleanBody,
+        origTitle: '',
+        link: it.link,
+        linkLabel: '블록미디어 원문 보기 ↗',
+        ts: new Date((it.pubDate || '').replace(' ', 'T')).getTime() || 0
+      };
+    });
+    buildUnifiedNews();
+  }).catch(function(){});
+
+  /* 2. 해외 Cointelegraph + CoinDesk 실시간 RSS + 한국어 자동 번역 */
+  Promise.all(glFeeds.map(function(f){
     return getJSON(f.url, 8000).then(function(j){
       return (j && Array.isArray(j.items) ? j.items.slice(0, 5) : []).map(function(it){
-        return {src: f.src, title: (it.title || '').trim(), link: it.link, date: it.pubDate};
+        return {
+          src: f.src,
+          title: stripHtml(it.title),
+          body: stripHtml(it.description || it.content || ''),
+          link: it.link,
+          date: it.pubDate
+        };
       });
     }).catch(function(){ return []; });
   })).then(function(lists){
     var merged = [].concat(lists[0] || [], lists[1] || []).filter(function(x){ return x.title; });
-    if(!merged.length){
-      if($('#globalNewsList')) $('#globalNewsList').innerHTML = '<div style="padding:12px; color:#64748b; font-size:12px;">해외 뉴스를 불러오지 못했습니다.</div>';
-      return;
-    }
+    if(!merged.length) return;
     merged.sort(function(a,b){ return new Date(b.date || 0) - new Date(a.date || 0); });
     merged = merged.slice(0, 10);
 
@@ -1265,32 +1354,80 @@ function loadGlobalNews(){
     return getJSON(trUrl, 8000).then(function(tr){
       var fullKo = (tr && Array.isArray(tr[0])) ? tr[0].map(function(seg){ return seg[0]; }).join('') : '';
       var koLines = fullKo.split('\n');
-      renderGlobalNews(merged, koLines);
+      S.globalNews = merged.map(function(it, idx){
+        var koTitle = (koLines[idx] || '').trim() || it.title;
+        return {
+          cat: 'global',
+          tag: it.src + ' 번역',
+          tagCls: 'gl',
+          when: fmtNewsDate(it.date),
+          title: koTitle,
+          desc: it.body || it.title,
+          body: '',
+          origBody: it.body,
+          origTitle: it.title,
+          link: it.link,
+          linkLabel: it.src + ' 원문 보기 ↗',
+          ts: new Date((it.date || '').replace(' ', 'T') + 'Z').getTime() || 0
+        };
+      });
+      buildUnifiedNews();
     }).catch(function(){
-      renderGlobalNews(merged, []);
+      S.globalNews = merged.map(function(it){
+        return {
+          cat: 'global', tag: it.src, tagCls: 'gl', when: fmtNewsDate(it.date),
+          title: it.title, desc: it.body, body: it.body, origTitle: it.title,
+          link: it.link, linkLabel: it.src + ' 원문 보기 ↗', ts: 0
+        };
+      });
+      buildUnifiedNews();
     });
   });
 }
 
-function renderGlobalNews(items, koLines){
-  var box = $('#globalNewsList');
-  if(!box) return;
-  box.innerHTML = items.map(function(it, idx){
-    var ko = (koLines[idx] || '').trim() || it.title;
-    var dt = '';
-    if(it.date){
-      var d = new Date(it.date.replace(' ', 'T') + 'Z');
-      if(!isNaN(d.getTime())){
-        var kst = new Date(d.getTime() + 9*3600*1000);
-        dt = ('0' + (kst.getUTCMonth()+1)).slice(-2) + '/' + ('0' + kst.getUTCDate()).slice(-2) + ' ' + ('0' + kst.getUTCHours()).slice(-2) + ':' + ('0' + kst.getUTCMinutes()).slice(-2);
-      }
-    }
-    return '<a class="news" href="' + esc(it.link || '#') + '" target="_blank" rel="noopener" style="display:block; text-decoration:none; color:inherit">' +
-      '<div class="nt"><span class="t2">' + esc(it.src) + '</span><span class="w2">' + esc(dt) + '</span></div>' +
-      '<div class="ttl" style="color:#0f172a">' + esc(ko) + '</div>' +
-      '<div class="dsc" style="color:#64748b; font-size:10.5px">' + esc(it.title) + '</div>' +
-    '</a>';
-  }).join('');
+function openNewsModal(idx){
+  var n = S.allNews && S.allNews[idx];
+  var modal = $('#newsModal');
+  if(!n || !modal) return;
+  $('#nmTag').textContent = n.tag;
+  $('#nmTag').className = 't2 ' + (n.tagCls || '');
+  $('#nmDate').textContent = n.when;
+  $('#nmTitle').textContent = n.title;
+  $('#nmLink').href = n.link || '#';
+  $('#nmLink').textContent = n.linkLabel || '원문 기사 보기 ↗';
+
+  if(n.origTitle){
+    $('#nmOrig').hidden = false;
+    $('#nmOrig').innerHTML = '<b>원문 제목:</b> ' + esc(n.origTitle) + (n.origBody ? '<br><br>' + esc(n.origBody) : '');
+  } else {
+    $('#nmOrig').hidden = true;
+  }
+
+  if(n.cat === 'global' && !n.body && n.origBody){
+    $('#nmBody').textContent = '본문 요약을 한국어로 번역하고 있습니다…';
+    var trUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=' + encodeURIComponent(n.origBody.slice(0, 1200));
+    getJSON(trUrl, 7000).then(function(tr){
+      var ko = (tr && Array.isArray(tr[0])) ? tr[0].map(function(s){ return s[0]; }).join('') : '';
+      n.body = ko || n.origBody;
+      if($('#nmTitle').textContent === n.title) $('#nmBody').textContent = n.body;
+    }).catch(function(){
+      if($('#nmTitle').textContent === n.title) $('#nmBody').textContent = n.origBody || n.title;
+    });
+  } else {
+    $('#nmBody').textContent = n.body || n.desc || n.title;
+  }
+
+  modal.hidden = false;
+  try{ history.pushState({newsModal: idx}, ''); }catch(e){}
+}
+
+function closeNewsModal(fromPop){
+  var modal = $('#newsModal');
+  if(!modal || modal.hidden) return;
+  modal.hidden = true;
+  if(!fromPop && history.state && history.state.newsModal !== undefined){
+    try{ history.back(); }catch(e){}
+  }
 }
 function renderAlts(){
   var top = S.alts.slice(0,5);
@@ -1521,6 +1658,7 @@ function renderOneLine(D){
 
 function renderNews(D){
   if(!D.news) return;
+  buildUnifiedNews();
   var html = D.news.map(function(n){
     return '<div class="news">' +
       '<div class="nt"><span class="t2">' + esc(n.tag) + '</span><span class="w2">' + esc(n.when) + '</span></div>' +
@@ -1528,7 +1666,6 @@ function renderNews(D){
       '<div class="dsc">' + esc(n.desc) + '</div>' +
     '</div>';
   }).join('');
-  if($('#newsList')) $('#newsList').innerHTML = html;
   if($('#rpNews')) $('#rpNews').innerHTML =
     '<div class="card-hd"><span class="ic">📰</span><h2>주요 뉴스</h2><span class="badge">브리핑</span></div>' + html;
 }
@@ -1738,20 +1875,32 @@ function boot(){
   });
 
 
-  /* 코인 행 클릭 → 상세 모달 */
+  /* 코인 행 & 뉴스 행 클릭 → 상세 모달 */
   document.addEventListener('click', function(e){
     var row = e.target.closest ? e.target.closest('.row[data-sym]') : null;
     if(row){
       var sym = row.getAttribute('data-sym');
       if(sym) openCoinModal(sym);
+      return;
+    }
+    var nrow = e.target.closest ? e.target.closest('.news[data-news-idx]') : null;
+    if(nrow){
+      var nidx = parseInt(nrow.getAttribute('data-news-idx'), 10);
+      if(!isNaN(nidx)) openNewsModal(nidx);
     }
   });
   if($('#mClose')) $('#mClose').addEventListener('click', function(){ closeCoinModal(false); });
   if($('#coinModal')) $('#coinModal').addEventListener('click', function(e){
     if(e.target === $('#coinModal')) closeCoinModal(false);
   });
+  if($('#nmClose')) $('#nmClose').addEventListener('click', function(){ closeNewsModal(false); });
+  if($('#nmCloseBtn')) $('#nmCloseBtn').addEventListener('click', function(){ closeNewsModal(false); });
+  if($('#newsModal')) $('#newsModal').addEventListener('click', function(e){
+    if(e.target === $('#newsModal')) closeNewsModal(false);
+  });
   window.addEventListener('popstate', function(){
     if($('#coinModal') && !$('#coinModal').hidden) closeCoinModal(true);
+    if($('#newsModal') && !$('#newsModal').hidden) closeNewsModal(true);
   });
 
   /* 1페이지 뉴스 바로가기 버튼 */
@@ -1760,19 +1909,9 @@ function boot(){
   /* 뉴스 탭 카테고리 필터 */
   $$('#newsFilterChips button').forEach(function(b){
     b.addEventListener('click', function(){
-      var cat = b.getAttribute('data-cat');
+      S.newsCat = b.getAttribute('data-cat') || 'all';
       $$('#newsFilterChips button').forEach(function(x){ x.classList.toggle('on', x === b); });
-      if(S.brief && S.brief.news){
-        var list = (cat === 'all') ? S.brief.news : S.brief.news.filter(function(n){ return (n.tag || '').indexOf(cat) >= 0; });
-        var htmlNews = list.map(function(n){
-          return '<div class="news">' +
-            '<div class="nt"><span class="t2">' + esc(n.tag) + '</span><span class="w2">' + esc(n.when) + '</span></div>' +
-            '<div class="ttl">' + esc(n.title) + '</div>' +
-            '<div class="dsc">' + esc(n.desc) + '</div>' +
-          '</div>';
-        }).join('');
-        if($('#newsList')) $('#newsList').innerHTML = htmlNews || '<div style="padding:14px; text-align:center; color:#64748b; font-size:12px;">해당 분야 뉴스가 없습니다.</div>';
-      }
+      renderUnifiedNews();
     });
   });
 
@@ -1830,5 +1969,25 @@ if(document.readyState === 'loading') document.addEventListener('DOMContentLoade
 else boot();
 })();
 </script>
+<!-- 뉴스 기사 뷰어 모달 -->
+<div class="modal-bg" id="newsModal" hidden>
+  <div class="modal-box" role="dialog" aria-modal="true">
+    <div class="m-hd">
+      <div class="m-title" style="gap:6px">
+        <span class="t2" id="nmTag" style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px">속보</span>
+        <span class="m-rank" id="nmDate" style="color:#0f172a">12/14</span>
+      </div>
+      <button class="m-close" id="nmClose" aria-label="닫기">✕</button>
+    </div>
+    <div id="nmTitle" style="font-size:17px; font-weight:800; color:#000000; line-height:1.45; margin-top:4px"></div>
+    <div class="nm-body" id="nmBody"></div>
+    <div class="nm-orig" id="nmOrig" hidden></div>
+    <div class="nm-actions">
+      <button class="nm-btn" id="nmCloseBtn">닫기</button>
+      <a class="nm-btn pri" id="nmLink" href="#" target="_blank" rel="noopener">원문 기사 보기 ↗</a>
+    </div>
+  </div>
+</div>
+
 </body>
 </html>
