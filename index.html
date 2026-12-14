@@ -247,11 +247,15 @@
   .news .nt .go-hint{margin-left:auto; font-size:11px; font-weight:800; color:#475569}
   .news .ttl{font-size:14.5px; font-weight:800; color:#000000; line-height:1.45; letter-spacing:-.3px}
   .news .dsc{font-size:12.5px; font-weight:600; color:#1e293b; line-height:1.55; margin-top:4px; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden}
-  .nm-body{font-size:14px; font-weight:600; color:#0f172a; line-height:1.75; background:#fbf8f1; border:1px solid #e7e2d6; border-radius:12px; padding:14px; margin:12px 0; white-space:pre-line}
-  .nm-orig{font-size:12px; font-weight:600; color:#475569; line-height:1.6; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:10px 12px; margin-bottom:12px}
-  .nm-actions{display:flex; gap:8px; margin-top:12px}
-  .nm-btn{flex:1; padding:12px 10px; border-radius:12px; border:1.5px solid #cbd5e1; background:#fffdf9; color:#0f172a; font-size:13px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer}
+  .nm-body{font-size:15px; font-weight:600; color:#0f172a; line-height:1.85; background:#fffdf9; border:0; padding:0; margin:14px 0 18px}
+  .nm-body p{margin:0 0 14px 0; word-break:keep-all}
+  .nm-body p.lead{font-weight:700; color:#000; font-size:15.5px; border-left:3px solid #f7931a; padding-left:10px; margin-bottom:16px}
+  .nm-load{padding:12px 14px; background:#fdf7ec; border:1px solid #f0e2c8; border-radius:10px; color:#8a5a12; font-size:12.5px; font-weight:700; margin:10px 0}
+  .nm-orig{font-size:12.5px; font-weight:600; color:#334155; line-height:1.65; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px; padding:12px; margin-bottom:14px; max-height:240px; overflow-y:auto}
+  .nm-actions{display:flex; gap:8px; margin-top:14px; flex-wrap:wrap}
+  .nm-btn{flex:1; min-width:80px; padding:11px 8px; border-radius:11px; border:1.5px solid #cbd5e1; background:#fffdf9; color:#0f172a; font-size:12.5px; font-weight:800; text-align:center; text-decoration:none; cursor:pointer}
   .nm-btn.pri{background:#0f172a; border-color:#0f172a; color:#ffffff}
+  .nm-nav-btn{background:#f1ede4; border:0; padding:4px 9px; border-radius:7px; font-size:11.5px; font-weight:800; color:#0f172a; cursor:pointer}
   .gl{margin-top:8px; padding-top:8px; border-top:1px solid #f0ece2}
   .gl:first-of-type{margin-top:0; padding-top:0; border-top:0}
   .gl .t{font-size:11.5px; font-weight:800; color:var(--ink)}
@@ -636,6 +640,15 @@ function esc(s){ return String(s === null || s === undefined ? '' : s).replace(/
 }); }
 
 /* ═════════ 네트워크 ═════════ */
+function getText(url, timeout){
+  var ctl = ('AbortController' in window) ? new AbortController() : null;
+  var t = setTimeout(function(){ if(ctl) ctl.abort(); }, timeout || 12000);
+  return fetch(url, {cache:'no-store', signal: ctl ? ctl.signal : undefined})
+    .then(function(r){ if(!r.ok) throw new Error('HTTP ' + r.status); return r.text(); })
+    .then(function(s){ clearTimeout(t); return s; })
+    .catch(function(e){ clearTimeout(t); throw e; });
+}
+
 function getJSON(url, timeout){
   var ctl = ('AbortController' in window) ? new AbortController() : null;
   var t = setTimeout(function(){ if(ctl) ctl.abort(); }, timeout || 9000);
@@ -1025,10 +1038,9 @@ function loadMarket(){
                             change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
                   });
 
-    // 24h 거래대금 $100M 이상
+    // 24h 거래대금 $100M 이상 (전체)
     var vol = usdt.filter(function(r){ return parseFloat(r.quoteVolume) >= 1e8; })
                   .sort(function(a,b){ return parseFloat(b.quoteVolume) - parseFloat(a.quoteVolume); })
-                  .slice(0,16)
                   .map(function(r){
                     return {symbol:r.symbol.slice(0,-4), price:parseFloat(r.lastPrice),
                             change:parseFloat(r.priceChangePercent), vol:parseFloat(r.quoteVolume)};
@@ -1059,6 +1071,7 @@ function loadMarket(){
 
     renderAlts(); renderVol(); renderSurge();
     setConn(true);
+    setClock();
     return true;
   }
 
@@ -1136,7 +1149,8 @@ var COIN_INFO = {
   KAITO:{n:'카이토', t:['AI','인포파이(InfoFi)'], d:'크립토 시장 정보와 소셜 데이터 관심도를 AI로 정량화하는 인포파이 플랫폼입니다.'},
   BERA:{n:'베라체인', t:['레이어1','유동성 증명'], d:'유동성 공급이 곧 네트워크 보안이 되는 PoL 합의를 채택한 신흥 레이어1입니다.'},
   MOVE:{n:'무브먼트', t:['레이어2','Move 언어'], d:'이더리움 생태계에 메타의 Move 언어 보안성과 속도를 도입한 L2 프로젝트입니다.'},
-  EIGEN:{n:'아이겐레이어', t:['리스테이킹','이더리움 인프라'], d:'스테이킹된 이더리움을 다른 서비스 보안에 재활용하는 리스테이킹 대장주입니다.'}
+  EIGEN:{n:'아이겐레이어', t:['리스테이킹','이더리움 인프라'], d:'스테이킹된 이더리움을 다른 서비스 보안에 재활용하는 리스테이킹 대장주입니다.'},
+  TAIKO:{n:'타이코', t:['레이어2','이더리움 ZK롤업'], d:'이더리움과 완전히 호환되는 탈중앙 ZK-롤업(Type-1 zkEVM) 레이어2 프로젝트입니다.'}
 };
 
 function rowHtml(a, i, showVol){
@@ -1385,40 +1399,151 @@ function loadGlobalNews(){
   });
 }
 
+S.fullArticleCache = {};
+S.currentNewsIdx = 0;
+
+function parseJinaArticle(txt, isKr){
+  var idx = txt.indexOf('Markdown Content:');
+  var body = (idx >= 0) ? txt.slice(idx + 17) : txt;
+  var lines = body.split('\n');
+  var paras = [];
+  var capturing = false;
+
+  for(var i=0; i<lines.length; i++){
+    var l = lines[i].trim();
+    if(!l) continue;
+    if(l.startsWith('# ') && !capturing){
+      capturing = true;
+      continue;
+    }
+    if(capturing){
+      if(l.startsWith('▶') || l.startsWith('속보는 블록미디어') || l.startsWith('---') || l.startsWith('### 관련') || l.startsWith('관련기사')) break;
+      if(l.indexOf('무단전재') >= 0 || l.indexOf('저작권자') >= 0 || l.indexOf('무료 구독') >= 0 || l.indexOf('구글뉴스에서') >= 0) break;
+      if(l.indexOf('Disclosure') >= 0 || l.indexOf('Disclaimer:') >= 0 || l.indexOf('All rights reserved') >= 0 || l.indexOf('More For You') >= 0) break;
+      if(l === '요약' || l === 'Share' || l === 'Advertisements' || l.indexOf('AI 생성 이미지') >= 0 || l.indexOf('TelegramTwitter') >= 0) continue;
+      if(l.startsWith('![') || l.startsWith('* [') || l.startsWith('[Home') || l.startsWith('[디지털') || l.startsWith('[Close') || l.startsWith('[Telegram') || l.startsWith('[구글')) continue;
+      if(l.startsWith('[](') || l.indexOf('CANCEL') >= 0 || l.indexOf('Video') >= 0 || l.indexOf('Buffered') >= 0 || l.indexOf('Unmute') >= 0 || l.indexOf('GliaStudios') >= 0) continue;
+
+      var clean = l.replace(/!\[.*?\]\(.*?\)/g, '').replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1').trim();
+      if(clean.length > 15){
+        paras.push(clean);
+      }
+    }
+  }
+
+  // 만약 '# '를 못 찾은 경우 폴백
+  if(!paras.length){
+    for(var j=0; j<lines.length; j++){
+      var line = lines[j].trim();
+      if(line.length > 40 && !line.startsWith('![') && !line.startsWith('* [') && !line.startsWith('[](')){
+        paras.push(line.replace(/!\[.*?\]\(.*?\)/g, '').replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1').trim());
+      }
+    }
+  }
+  return paras;
+}
+
 function openNewsModal(idx){
   var n = S.allNews && S.allNews[idx];
   var modal = $('#newsModal');
   if(!n || !modal) return;
+  S.currentNewsIdx = idx;
+
+  $('#nmPrevBtn').disabled = (idx <= 0);
+  $('#nmNextBtn').disabled = (idx >= S.allNews.length - 1);
+  $('#nmPrevBtn').style.opacity = (idx <= 0) ? '0.35' : '1';
+  $('#nmNextBtn').style.opacity = (idx >= S.allNews.length - 1) ? '0.35' : '1';
+
   $('#nmTag').textContent = n.tag;
   $('#nmTag').className = 't2 ' + (n.tagCls || '');
   $('#nmDate').textContent = n.when;
   $('#nmTitle').textContent = n.title;
   $('#nmLink').href = n.link || '#';
-  $('#nmLink').textContent = n.linkLabel || '원문 기사 보기 ↗';
+  $('#nmLink').textContent = n.linkLabel || '원문 보기 ↗';
 
-  if(n.origTitle){
-    $('#nmOrig').hidden = false;
-    $('#nmOrig').innerHTML = '<b>원문 제목:</b> ' + esc(n.origTitle) + (n.origBody ? '<br><br>' + esc(n.origBody) : '');
-  } else {
-    $('#nmOrig').hidden = true;
+  var byline = (n.cat === 'kr') ? '출처: 블록미디어 · 기사 전문' : (n.cat === 'global' ? '출처: ' + (n.tag || '외신') + ' · 한국어 전문 번역' : '출처: 비트코인 모닝 브리핑 요약');
+  $('#nmByline').textContent = byline;
+
+  $('#nmOrig').hidden = true;
+  $('#nmToggleOrig').hidden = (n.cat !== 'global');
+  $('#nmToggleOrig').textContent = '🔤 영어 원문 보기';
+
+  // 캐시 확인
+  if(S.fullArticleCache[n.link]){
+    renderArticleBody(S.fullArticleCache[n.link]);
+    modal.hidden = false;
+    try{ history.pushState({newsModal: idx}, ''); }catch(e){}
+    return;
   }
 
-  if(n.cat === 'global' && !n.body && n.origBody){
-    $('#nmBody').textContent = '본문 요약을 한국어로 번역하고 있습니다…';
-    var trUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=' + encodeURIComponent(n.origBody.slice(0, 1200));
-    getJSON(trUrl, 7000).then(function(tr){
-      var ko = (tr && Array.isArray(tr[0])) ? tr[0].map(function(s){ return s[0]; }).join('') : '';
-      n.body = ko || n.origBody;
-      if($('#nmTitle').textContent === n.title) $('#nmBody').textContent = n.body;
-    }).catch(function(){
-      if($('#nmTitle').textContent === n.title) $('#nmBody').textContent = n.origBody || n.title;
-    });
-  } else {
-    $('#nmBody').textContent = n.body || n.desc || n.title;
-  }
+  // 초기 요약 리드문 먼저 표시
+  var leadText = n.desc || n.body || n.title;
+  $('#nmBody').innerHTML =
+    '<p class="lead">' + esc(leadText) + '</p>' +
+    '<div class="nm-load" id="nmLoader"><span class="spin">⏳</span> 기사 전체 본문(전문)을 불러오고 있습니다…</div>';
 
   modal.hidden = false;
   try{ history.pushState({newsModal: idx}, ''); }catch(e){}
+
+  if(n.cat === 'brief' || !n.link || n.link.indexOf('search.naver.com') >= 0){
+    if($('#nmLoader')) $('#nmLoader').remove();
+    return;
+  }
+
+  // Jina AI로 기사 전문 원문 긁어오기
+  getText('https://r.jina.ai/' + n.link, 12000).then(function(txt){
+    if(S.currentNewsIdx !== idx) return;
+    var paras = parseJinaArticle(txt, n.cat === 'kr');
+    if(!paras.length){
+      if($('#nmLoader')) $('#nmLoader').innerHTML = '⚠️ 웹사이트에서 전체 본문을 가져오지 못했습니다. 아래 [원문 사이트 ↗] 버튼으로 바로 읽으실 수 있습니다.';
+      return;
+    }
+
+    if(n.cat === 'kr'){
+      var cacheObj = { paras: paras, origParas: [] };
+      S.fullArticleCache[n.link] = cacheObj;
+      if(S.currentNewsIdx === idx) renderArticleBody(cacheObj);
+    } else {
+      // 해외 기사: 한국어 번역
+      var fullEn = paras.slice(0, 15).join('\n\n');
+      var trUrl = 'https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=ko&dt=t&q=' + encodeURIComponent(fullEn.slice(0, 3200));
+      getJSON(trUrl, 9000).then(function(tr){
+        if(S.currentNewsIdx !== idx) return;
+        var fullKo = (tr && Array.isArray(tr[0])) ? tr[0].map(function(s){ return s[0]; }).join('') : '';
+        var koParas = fullKo.split('\n\n').map(function(p){ return p.trim(); }).filter(Boolean);
+        var cacheObj = { paras: koParas.length ? koParas : paras, origParas: paras };
+        S.fullArticleCache[n.link] = cacheObj;
+        if(S.currentNewsIdx === idx) renderArticleBody(cacheObj);
+      }).catch(function(){
+        var cacheObj = { paras: paras, origParas: paras };
+        S.fullArticleCache[n.link] = cacheObj;
+        if(S.currentNewsIdx === idx) renderArticleBody(cacheObj);
+      });
+    }
+  }).catch(function(){
+    if(S.currentNewsIdx === idx && $('#nmLoader')){
+      $('#nmLoader').innerHTML = '⚠️ 본문 연결 시간이 초과되었습니다. 아래 [원문 사이트 ↗]에서 바로 확인하실 수 있습니다.';
+    }
+  });
+}
+
+function renderArticleBody(data){
+  var bodyEl = $('#nmBody');
+  if(!bodyEl) return;
+  var paras = data.paras || [];
+  if(!paras.length){
+    bodyEl.innerHTML = '<p>본문 내용이 없습니다.</p>';
+    return;
+  }
+  var html = paras.map(function(p, i){
+    return '<p' + (i === 0 ? ' class="lead"' : '') + '>' + esc(p) + '</p>';
+  }).join('');
+  bodyEl.innerHTML = html;
+
+  if(data.origParas && data.origParas.length){
+    $('#nmOrig').innerHTML = '<div style="font-weight:800; margin-bottom:6px; color:#0f172a">English Original:</div>' +
+      data.origParas.map(function(p){ return '<p style="margin-bottom:8px">' + esc(p) + '</p>'; }).join('');
+  }
 }
 
 function closeNewsModal(fromPop){
@@ -1441,7 +1566,7 @@ function renderVol(){
   var list = S.vol100.slice(0,12);
   if($('#volList')) $('#volList').innerHTML = list.length ? list.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">잠시 후 다시 시도합니다</span></div>';
   if($('#volBig')){
-    $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상</h2><span class="badge">바이낸스 24h · 스테이블 제외</span></div>' +
+    $('#volBig').innerHTML = '<div class="card-hd"><span class="ic">💰</span><h2>거래대금 $100M 이상 (' + S.vol100.length + '개)</h2><span class="badge">바이낸스 24h · 전체</span></div>' +
       (S.vol100.length ? S.vol100.map(function(a,i){ return rowHtml(a,i,true); }).join('') : '<div class="row"><span class="pr">불러오는 중…</span></div>');
   }
 }
@@ -1805,7 +1930,8 @@ function setConn(on){
 }
 function setClock(){
   var d = new Date(Date.now() + 9*3600*1000);
-  if($('#clock')) $('#clock').textContent = ('0'+d.getUTCHours()).slice(-2) + ':' + ('0'+d.getUTCMinutes()).slice(-2) + ' 갱신';
+  var timeStr = ('0'+d.getUTCHours()).slice(-2) + ':' + ('0'+d.getUTCMinutes()).slice(-2) + ':' + ('0'+d.getUTCSeconds()).slice(-2);
+  if($('#clock')) $('#clock').textContent = timeStr + ' 실시간';
 }
 
 /* ═════════ 탭/칩 ═════════ */
@@ -1895,6 +2021,18 @@ function boot(){
   });
   if($('#nmClose')) $('#nmClose').addEventListener('click', function(){ closeNewsModal(false); });
   if($('#nmCloseBtn')) $('#nmCloseBtn').addEventListener('click', function(){ closeNewsModal(false); });
+  if($('#nmPrevBtn')) $('#nmPrevBtn').addEventListener('click', function(){
+    if(S.currentNewsIdx > 0) openNewsModal(S.currentNewsIdx - 1);
+  });
+  if($('#nmNextBtn')) $('#nmNextBtn').addEventListener('click', function(){
+    if(S.allNews && S.currentNewsIdx < S.allNews.length - 1) openNewsModal(S.currentNewsIdx + 1);
+  });
+  if($('#nmToggleOrig')) $('#nmToggleOrig').addEventListener('click', function(){
+    var o = $('#nmOrig');
+    if(!o) return;
+    o.hidden = !o.hidden;
+    this.textContent = o.hidden ? '🔤 영어 원문 보기' : '🔤 영어 원문 접기';
+  });
   if($('#newsModal')) $('#newsModal').addEventListener('click', function(e){
     if(e.target === $('#newsModal')) closeNewsModal(false);
   });
@@ -1943,12 +2081,12 @@ function boot(){
   loadFng();
   setClock();
 
-  /* 실시간 갱신 */
-  setInterval(function(){ if(document.hidden) return; loadTickers().then(loadPremium); }, 20000);
-  setInterval(function(){ if(document.hidden) return; loadMarket(); }, 60000);
-  setInterval(function(){ if(document.hidden) return; loadMA(); }, 120000);
-  setInterval(function(){ if(document.hidden) return; loadFng(); }, 300000);
-  setInterval(function(){ if(!document.hidden) setClock(); }, 30000);
+  /* 실시간 갱신: 시세 4초, 알트/거래대금/주도주 5초 */
+  setInterval(function(){ if(document.hidden) return; loadTickers().then(loadPremium); }, 4000);
+  setInterval(function(){ if(document.hidden) return; loadMarket(); }, 5000);
+  setInterval(function(){ if(document.hidden) return; loadMA(); }, 60000);
+  setInterval(function(){ if(document.hidden) return; loadFng(); }, 180000);
+  setInterval(function(){ if(!document.hidden) setClock(); }, 1000);
 
   document.addEventListener('visibilitychange', function(){
     if(!document.hidden){
@@ -1957,6 +2095,11 @@ function boot(){
       loadMA();
       setClock();
     }
+  });
+  window.addEventListener('focus', function(){
+    loadTickers().then(loadPremium);
+    loadMarket();
+    setClock();
   });
 
   /* PWA */
@@ -1971,20 +2114,24 @@ else boot();
 </script>
 <!-- 뉴스 기사 뷰어 모달 -->
 <div class="modal-bg" id="newsModal" hidden>
-  <div class="modal-box" role="dialog" aria-modal="true">
-    <div class="m-hd">
-      <div class="m-title" style="gap:6px">
+  <div class="modal-box" role="dialog" aria-modal="true" style="max-width:620px; max-height:88vh; padding:18px 16px 20px">
+    <div class="m-hd" style="margin-bottom:8px">
+      <div class="m-title" style="gap:6px; align-items:center">
+        <button class="nm-nav-btn" id="nmPrevBtn" aria-label="이전 기사">‹ 이전</button>
         <span class="t2" id="nmTag" style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:6px">속보</span>
         <span class="m-rank" id="nmDate" style="color:#0f172a">12/14</span>
+        <button class="nm-nav-btn" id="nmNextBtn" aria-label="다음 기사">다음 ›</button>
       </div>
       <button class="m-close" id="nmClose" aria-label="닫기">✕</button>
     </div>
-    <div id="nmTitle" style="font-size:17px; font-weight:800; color:#000000; line-height:1.45; margin-top:4px"></div>
+    <div id="nmTitle" style="font-size:18px; font-weight:800; color:#000000; line-height:1.45; margin:8px 0 6px"></div>
+    <div id="nmByline" style="font-size:11.5px; font-weight:700; color:#475569; margin-bottom:12px; padding-bottom:8px; border-bottom:1px solid #e7e2d6"></div>
     <div class="nm-body" id="nmBody"></div>
     <div class="nm-orig" id="nmOrig" hidden></div>
     <div class="nm-actions">
-      <button class="nm-btn" id="nmCloseBtn">닫기</button>
-      <a class="nm-btn pri" id="nmLink" href="#" target="_blank" rel="noopener">원문 기사 보기 ↗</a>
+      <button class="nm-btn" id="nmToggleOrig" hidden style="background:#f1ede4">🔤 영어 원문</button>
+      <a class="nm-btn" id="nmLink" href="#" target="_blank" rel="noopener">원문 사이트 ↗</a>
+      <button class="nm-btn pri" id="nmCloseBtn">닫기</button>
     </div>
   </div>
 </div>
