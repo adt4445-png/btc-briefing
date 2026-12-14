@@ -1,5 +1,5 @@
 /* 비트코인 브리핑 — 앱 셸 오프라인 캐시 */
-const CACHE = 'btc-briefing-v27';
+const CACHE = 'btc-briefing-v28';
 const SHELL = [
   './',
   './index.html',
